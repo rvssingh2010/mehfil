@@ -212,7 +212,10 @@ const DIG=['When and where did it happen? Time of day, weather.','Who was there,
 /* ================= YOUR PROCESS (from the Writing Desk) ================= */
 const PERSONAS={lwl:['Long Winded Lady','Collecting reports from real life and committing them to language. Pure documentation.'],trevor:['Trevor','The inner lives of other people, and how outside and inside circumstances shape them. Full access to everything.'],parsai:['Parsai','The absurdities and incongruities of life. An itch that only writing something funny can sate.'],didion:['Didion','The inner life of the self, and how outside and inside circumstances shape it.'],samanth:['Samanth','A place, person, phenomenon or idea, approached journalistically. The I is absent; limited access to other people\'s inner lives.']};
 const STUCK=['Be more honest','Describe the physical in a literal sense','Look, write, look','Make it vivid with a metaphor or simile','One true sentence: write a literal truth','Create a surprise, something unexpected','Make it direct: the shortest distance to the idea','Cut out adverbs','Practise estrangement (defamiliarisation)'];
-const REST_DAYS=3,LOCK=2000;
+const REST_DAYS=3;
+const FLOORS=[[0,'No floor'],[300,'300'],[500,'500'],[750,'750'],[1000,'1,000'],[1500,'1,500'],[2000,'2,000']];
+const FLOOR=()=>{const f=db&&db.prefs?db.prefs.floor:undefined;return(f===undefined||f===null||f==='')?500:Math.max(0,+f||0)};
+const lockTail=(w,p)=>{const F=FLOOR();return F>0&&w<F&&p.phase!=='done'?(F-w).toLocaleString()+' to go before this counts as long form (shorter is a Note)':(F>0?'long form: the story sets its length':'the story sets its length')};
 const PHASES={
  prepare:{label:'Prepare the ground',short:'Prepare',details:'Collect bits about the piece. Force yourself to remember instances related to the theme. Choose a narrator persona, a premise and a hypothesis below, then complete this phase.',outcomes:{complete:'Complete',continue:'Continue'}},
  play:{label:'Play',short:'Play',details:'Become the persona and write the copy. Writing generates more writing; let the text tell you where it wants to go. If you need new information, go back to Prepare.',outcomes:{complete:'Complete',continue:'Continue',prep:'Prep needed'}},
@@ -368,7 +371,7 @@ const seedById=id=>db.seeds.find(s=>s.id===id);
 const cardById=id=>db.cards.find(c=>c.id===id);
 const pieceById=id=>db.pieces.find(p=>p.id===id);
 const activeP=()=>db.pieces.filter(p=>p.status==='active');
-const locked=()=>activeP().find(p=>wcount(p)<LOCK&&p.phase!=='done');
+const locked=()=>{const F=FLOOR();return F>0?activeP().find(p=>wcount(p)<F&&p.phase!=='done'):undefined};
 const restUntil=p=>p.phase==='close'&&p.restFrom?add(p.restFrom,REST_DAYS):null;
 const resting=p=>{const r=restUntil(p);return !!r&&diff(r,TODAY())>0};
 const trk={last:0};
@@ -404,8 +407,8 @@ function pipeline(){
 function defaultDay(){const y=add(TODAY(),-1);return dayStats(y).any?y:(lastActiveBefore(TODAY())||y)}
 function pick(){
   const L=locked();
-  if(L){if(!resting(L))return{piece:L,why:`You're on this piece until it reaches ${LOCK.toLocaleString()} words. ${Math.max(0,LOCK-wcount(L)).toLocaleString()} to go.`};
-    return{rest:L,why:`“${L.title}” is resting until ${fmtD(restUntil(L))}. It hasn't reached ${LOCK.toLocaleString()} words yet, so no new piece today. Use the time for your seeds and cards.`}}
+  if(L){if(!resting(L))return{piece:L,why:`You're on this piece until it passes your long-form floor of ${FLOOR().toLocaleString()} words. ${Math.max(0,FLOOR()-wcount(L)).toLocaleString()} to go. Anything shorter is a Note.`};
+    return{rest:L,why:`“${L.title}” is resting until ${fmtD(restUntil(L))}. It hasn't passed the ${FLOOR().toLocaleString()}-word floor yet, so no new piece today. Use the time for your seeds and cards.`}}
   const work=activeP().filter(p=>p.phase!=='done'&&!resting(p));
   work.sort((a,b)=>ORDER.indexOf(b.phase)-ORDER.indexOf(a.phase)||(a.phaseSince||'').localeCompare(b.phaseSince||''));
   if(work.length)return{piece:work[0],why:work[0].phase==='close'?'It has rested long enough to read with fresh eyes.':'The piece closest to finished comes first.'};
@@ -543,7 +546,7 @@ function pieceView(p){
     const ms=(c.mentions||[]).map(m=>`<div class="hint">“${esc(m.text)}” — ${m.seed&&seedById(m.seed)?esc(seedLabel(seedById(m.seed))):'no seed'}</div>`).join('');
     return `<h2>${def.icon} ${esc(c.name)} <small style="font-weight:400;color:var(--mute)">${def.label}</small></h2>${ms}${rows||'<div class="hint">No answers yet.</div>'}`}).join('')+`</div>`;
   const PH=PHASES[p.phase],w=wcount(p),td=todayStats(p),ru=restUntil(p),rest=resting(p),ro=p.phase==='close';
-  const lock=w<LOCK&&p.phase!=='done'?`<b id="pwc">${w.toLocaleString()}</b> / ${LOCK.toLocaleString()} words · <span id="plock">${(LOCK-w).toLocaleString()} to go before the lock lifts</span>`:`<b id="pwc">${w.toLocaleString()}</b> words · <span id="plock">past the ${LOCK.toLocaleString()}-word lock</span>`;
+  const F=FLOOR();const lock=F>0&&w<F&&p.phase!=='done'?`<b id="pwc">${w.toLocaleString()}</b> / ${F.toLocaleString()} words · <span id="plock">${lockTail(w,p)}</span>`:`<b id="pwc">${w.toLocaleString()}</b> words · <span id="plock">${lockTail(w,p)}</span>`;
   const personaOpts=`<option value="">Choose a persona…</option>`+Object.entries(PERSONAS).map(([k,v])=>`<option value="${k}" ${p.persona===k?'selected':''}>${v[0]}</option>`).join('');
   const edHtml=(p.html&&p.html.trim())?p.html:textToHtml(p.text||'');
   const B=(cmd,label,title,val)=>`<button type="button" class="tbb" data-act="fmt" data-cmd="${cmd}" ${val?`data-val="${val}"`:''} title="${title}" ${ro?'disabled':''}>${label}</button>`;
@@ -565,7 +568,7 @@ function pieceView(p){
   const writer=`${tb}${pageHTML}`;
   if(ui.pFocus)return `<div class="fx"><div class="fxbar"><span class="fxt">${esc(p.title)}</span><span class="fxinfo"><b id="pwc">${w.toLocaleString()}</b> words</span><button data-act="togfocus">Exit focus (Esc)</button></div>${tb}<div class="fxscroll">${pageHTML}</div></div>`;
   return `<div class="wrap" style="max-width:1300px"><div class="head"><span class="badge">📄 Piece</span><input class="title" data-bind="piecetitle" value="${esc(p.title)}">${p.status==='published'?'<span class="badge">Published</span>':''}<button class="ghost" data-act="delpiece" data-id="${p.id}">Delete</button></div>
-  <div class="phasebar"><span id="steps">${stepsHTML(p)}</span><span class="sp"></span><select class="sidesel" data-bind="sidepanel" title="The Brief and Material column on the right">${[['wide','Side panel: wide'],['narrow','Side panel: narrow'],['hidden','Side panel: hidden']].map(([v,l])=>`<option value="${v}" ${db.prefs.side===v?'selected':''}>${l}</option>`).join('')}</select><span class="lockline">${lock}</span></div>
+  <div class="phasebar"><span id="steps">${stepsHTML(p)}</span><span class="sp"></span><select class="sidesel" data-bind="sidepanel" title="The Brief and Material column on the right">${[['wide','Side panel: wide'],['narrow','Side panel: narrow'],['hidden','Side panel: hidden']].map(([v,l])=>`<option value="${v}" ${db.prefs.side===v?'selected':''}>${l}</option>`).join('')}</select><select class="sidesel" data-bind="floor" title="Below this many words a draft is a Note. Past it, the story is long form and sets its own length.">${FLOORS.map(([v,l])=>`<option value="${v}" ${F===v?'selected':''}>${v?'Long-form floor: '+l+' words':'No long-form floor'}</option>`).join('')}</select><span class="lockline">${lock}</span></div>
   ${rest?`<div class="banner">Resting until ${fmtD(ru)}. Leave it alone and come back to read it with fresh eyes.</div>`:''}
   ${p.note?`<div class="banner note"><b>Note for next time:</b> ${esc(p.note)}</div>`:''}
   <div class="two2 rp-${db.prefs.side} ${ui.pFocus?'focus':''}"><div>
@@ -616,8 +619,8 @@ function progressView(){
   const mx=Math.max(1,...days.map(x=>x.pw+x.prepW));
   const bars=days.map(x=>`<div class="bar" title="${fmtD(x.d)}: ${x.pw.toLocaleString()} piece words · ${x.prepW.toLocaleString()} prep words"><div class="bstack" style="height:${Math.round((x.pw+x.prepW)/mx*100)}%"><div class="bf2 prep" style="flex:${x.prepW}"></div><div class="bf2 piece ${x.d===TODAY()?'today':''}" style="flex:${x.pw}"></div></div><small>${P(x.d).getDate()}</small></div>`).join('');
   const vs=(a,b)=>a===b?'same as yesterday':(a>b?`▲ ${(a-b).toLocaleString()} more than yesterday`:`▼ ${(b-a).toLocaleString()} fewer than yesterday`);
-  const pieces=db.pieces.map(p=>{const w=wcount(p),pct=Math.min(100,Math.round(w/LOCK*100)),r=resting(p),sess=new Set(db.log.filter(e=>e.piece===p.id&&e.words>0).map(e=>e.date)).size,last=db.log.filter(e=>e.piece===p.id).map(e=>e.date).sort().pop();
-    return `<tr data-act="open" data-k="pieces" data-id="${p.id}" style="cursor:pointer"><td><b>${esc(p.title)}</b>${p.status==='published'?' <span class="chip">published</span>':''}</td><td>${PHASES[p.phase].short}${r?' · resting to '+fmtD(restUntil(p)):''}</td><td>${w.toLocaleString()}</td><td style="width:160px"><div class="pbar"><div style="width:${pct}%"></div></div><small>${pct}% of ${LOCK.toLocaleString()}</small></td><td>${sess}</td><td>${last?fmtD(last):'—'}</td></tr>`}).join('');
+  const pieces=db.pieces.map(p=>{const w=wcount(p),pct=FLOOR()>0?Math.min(100,Math.round(w/FLOOR()*100)):100,r=resting(p),sess=new Set(db.log.filter(e=>e.piece===p.id&&e.words>0).map(e=>e.date)).size,last=db.log.filter(e=>e.piece===p.id).map(e=>e.date).sort().pop();
+    return `<tr data-act="open" data-k="pieces" data-id="${p.id}" style="cursor:pointer"><td><b>${esc(p.title)}</b>${p.status==='published'?' <span class="chip">published</span>':''}</td><td>${PHASES[p.phase].short}${r?' · resting to '+fmtD(restUntil(p)):''}</td><td>${w.toLocaleString()}</td><td style="width:160px"><div class="pbar"><div style="width:${pct}%"></div></div><small>${FLOOR()>0?pct+'% of '+FLOOR().toLocaleString():'no floor'}</small></td><td>${sess}</td><td>${last?fmtD(last):'—'}</td></tr>`}).join('');
   const drows=days.filter(x=>x.any).reverse().map(x=>`<tr><td>${fmtD(x.d)}</td><td>${x.pw.toLocaleString()}</td><td>${x.prepW.toLocaleString()}</td><td>${mins(x.ps+x.prepS)} <small style="color:var(--mute)">(${mins(x.ps)} piece · ${mins(x.prepS)} prep)</small></td><td>${x.seeds}</td><td>${x.cardsNew}</td><td>${x.reused}</td><td>${x.answers}</td></tr>`).join('');
   const rows=[...db.log].sort((a,b)=>b.date.localeCompare(a.date)||(b.secs-a.secs)).filter(e=>e.words>0||e.outcome).slice(0,60).map(e=>{const ar=e.area||'piece';let nm,kind;
     if(ar==='piece'){const pc=pieceById(e.piece||e.ref);nm=pc?pc.title:(e.title||'(deleted piece)');kind='📄 '+(PHASES[e.phase]?PHASES[e.phase].short:'')}
@@ -638,7 +641,7 @@ function progressView(){
   <div class="sec"><div class="row" style="justify-content:space-between"><h3>Last 14 days</h3><span class="legend"><i class="lg piece"></i> piece words <i class="lg prep"></i> prep words</span></div><div class="bars">${bars}</div></div>
   ${pipe}
   <div class="sec"><h3>Day by day</h3>${drows?`<table><tr><th>Date</th><th>Piece words</th><th>Prep words</th><th>Time (min)</th><th>Seeds</th><th>Cards new</th><th>Cards reused</th><th>Answers</th></tr>${drows}</table>`:'<div class="hint">Nothing logged yet.</div>'}</div>
-  <div class="sec"><h3>Pieces</h3>${pieces?`<table><tr><th>Piece</th><th>Phase</th><th>Words</th><th>Toward ${LOCK.toLocaleString()}</th><th>Days written</th><th>Last</th></tr>${pieces}</table>`:'<div class="hint">No pieces yet.</div>'}</div>
+  <div class="sec"><h3>Pieces</h3>${pieces?`<table><tr><th>Piece</th><th>Phase</th><th>Words</th><th>Toward the floor</th><th>Days written</th><th>Last</th></tr>${pieces}</table>`:'<div class="hint">No pieces yet.</div>'}</div>
   <div class="sec"><h3>Session log</h3>${rows?`<table><tr><th>Date</th><th>Item</th><th>Kind</th><th>Words</th><th>Min</th><th>Ended as</th><th>Note</th></tr>${rows}</table>`:'<div class="hint">Nothing logged yet. Write a seed, answer a card question or write in a piece and it will appear here.</div>'}</div></div>`;
 }
 
@@ -664,7 +667,7 @@ const ACT={
  opencard(el){ui.tab='cards';ui.sel={k:'cards',id:el.dataset.id};ui.from=el.dataset.from||null;ui.adding=null;render();window.scrollTo(0,0);$('#main').scrollTop=0},
   newseed(){const sd={id:uid(),title:'',text:'',why:'',later:'',dig:{},cards:[]};db.seeds.unshift(sd);evt('seed_new',sd.id,'Seed');save();ui.tab='seeds';ui.sel={k:'seeds',id:sd.id};ui.from=sd.id;ui.excerpt='';render();const t=$('#seedtext');if(t)t.focus()},
  async newcard(){const t=$('#nct').value;if(!t){toast('Choose a card type first');return}const n=await ask({title:'Name this '+CARD_TYPES[t].label.toLowerCase(),input:true,ok:'Create',placeholder:'Name'});if(!n)return;let c=findCard(t,n);if(c)toast('That card already exists — opened it');else{c={id:uid(),type:t,name:n.trim(),aliases:[],answers:[],mentions:[]};db.cards.push(c);evt('card_new',c.id,c.name);save()}ui.sel={k:'cards',id:c.id};ui.from=null;render()},
- async newpiece(){const L=locked();if(L&&!(await ask({title:'Start another piece?',message:'You are still on “'+L.title+'” ('+wcount(L).toLocaleString()+' of '+LOCK.toLocaleString()+' words).',ok:'Start another'})))return;const t=await ask({title:'Name this piece',input:true,ok:'Create',placeholder:'Working title'});if(!t)return;const p={id:uid(),title:t.trim(),seeds:[],cards:[],text:'',html:'',phase:'prepare',status:'active',phaseSince:TODAY(),marks:'',note:'',persona:'',premise:'',hyp:''};db.pieces.unshift(p);save();ui.tab='pieces';ui.sel={k:'pieces',id:p.id};render();const t2=$('#ptext');if(t2)t2.focus()},
+ async newpiece(){const L=locked();if(L&&!(await ask({title:'Start another piece?',message:'You are still on “'+L.title+'” ('+wcount(L).toLocaleString()+' of '+FLOOR().toLocaleString()+' words, the long-form floor).',ok:'Start another'})))return;const t=await ask({title:'Name this piece',input:true,ok:'Create',placeholder:'Working title'});if(!t)return;const p={id:uid(),title:t.trim(),seeds:[],cards:[],text:'',html:'',phase:'prepare',status:'active',phaseSince:TODAY(),marks:'',note:'',persona:'',premise:'',hyp:''};db.pieces.unshift(p);save();ui.tab='pieces';ui.sel={k:'pieces',id:p.id};render();const t2=$('#ptext');if(t2)t2.focus()},
  daymove(el){const cur=ui.day||defaultDay();let n=el.dataset.d==='y'?defaultDay():add(cur,+el.dataset.d);if(diff(n,TODAY())>0)n=TODAY();ui.day=n;render()},
  outcome(el){const p=pieceById(el.dataset.pid),k=el.dataset.o;const e=getLog(p);e.outcome=k;e.note=p.note||'';let nx=p.phase;if(k!=='continue'&&NEXT[p.phase]&&NEXT[p.phase][k])nx=NEXT[p.phase][k];const moved=nx!==p.phase;p.phase=nx;if(moved){p.phaseSince=TODAY();if(nx==='close')p.restFrom=TODAY()}save();render();toast(moved?'Moved to: '+PHASES[nx].label:'Session saved. Continue next time.')},
  publish(el){const p=pieceById(el.dataset.pid);p.status='published';save();render();toast('Marked published')},
@@ -739,7 +742,7 @@ document.addEventListener('input',e=>{const t=e.target,b=t.dataset&&t.dataset.bi
     p.html=t.innerHTML;p.text=htmlToText(p.html);const nw=wcount(p);
     if(p.phase==='prepare'&&nw>ow&&!trk.pasted){p.phase='play';p.phaseSince=TODAY();refreshPhaseUI(p);toast('You have started writing, so this piece is now in Play.')}
     if(trk.pasted){trk.pasted=false;trackAdd('piece',p.id,p.title,p.phase,0)}else trackWrite(p,nw-ow);
-    const $w=$('#pwc');if($w)$w.textContent=nw.toLocaleString();const $l=$('#plock');if($l)$l.textContent=nw<LOCK&&p.phase!=='done'?(LOCK-nw).toLocaleString()+' to go before the lock lifts':'past the '+LOCK.toLocaleString()+'-word lock';
+    const $w=$('#pwc');if($w)$w.textContent=nw.toLocaleString();const $l=$('#plock');if($l)$l.textContent=lockTail(nw,p);
     const tdy=todayStats(p);const a1=$('#ptdw');if(a1)a1.textContent=tdy.words.toLocaleString();const a2=$('#ptdm');if(a2)a2.textContent=mins(tdy.secs);
     save();clearTimeout(input.h);input.h=setTimeout(renderLeft,600)}
   else if(b==='fmtcolor'){restoreSel();document.execCommand('styleWithCSS',false,true);document.execCommand('foreColor',false,t.value);syncEd()}
@@ -766,6 +769,7 @@ document.addEventListener('change',e=>{const t=e.target,b=t.dataset&&t.dataset.b
   else if(b==='fmtfont'){db.prefs.font=t.value;save();applyFont()}
   else if(b==='lang'){db.prefs.lang=t.value;save();applyLang()}
   else if(b==='sidepanel'){db.prefs.side=t.value;save();const g=$('.two2');if(g){g.classList.remove('rp-wide','rp-narrow','rp-hidden');g.classList.add('rp-'+t.value)}}
+  else if(b==='floor'){db.prefs.floor=+t.value;save();render()}
   else if(b==='fmtmg'){db.prefs.mg=t.value;save();const ed=$('#ptext');if(ed){ed.style.paddingLeft=t.value+'px';ed.style.paddingRight=t.value+'px'}}
   else if(b==='fmtlh'){db.prefs.lh=t.value;save();const ed=$('#ptext');if(ed)ed.style.lineHeight=t.value}
   else if(b==='persona'){pieceById(ui.sel.id).persona=t.value;save();render()}
