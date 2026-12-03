@@ -100,6 +100,7 @@ tr[data-act]:hover td{background:var(--sel)}
 .bstack{width:100%;display:flex;flex-direction:column;min-height:2px;border-radius:4px 4px 0 0;overflow:hidden}
 .bf2.piece{background:var(--acc)}.bf2.piece.today{background:var(--acc)}.bf2.prep{background:#6b8fb8}
 .legend{font-size:12px;color:var(--mute)}.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 10px}.lg.piece{background:var(--acc)}.lg.prep{background:#6b8fb8}
+#scrapwin{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:90}.scrapbox{width:min(760px,92vw);max-width:none;max-height:84vh;overflow:auto}.scrap{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--bg)}.scrapt{font-family:var(--ff);font-size:16px;line-height:1.6;margin:8px 0}.scrapt p{margin:0 0 .7em}.scrapn{width:100%;margin:6px 0 8px}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:100}
 .mbox{background:var(--panel);border-radius:12px;padding:20px 22px;min-width:340px;max-width:480px;box-shadow:0 12px 40px rgba(0,0,0,.3)}.mbox h3{margin:0 0 6px}.mbox p{margin:6px 0;color:var(--mute);line-height:1.45}.mbox input{width:100%;margin-top:8px}
 .tb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px;background:var(--bg);border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;position:sticky;top:0;z-index:5}
@@ -574,7 +575,7 @@ function pieceView(p){
    ${B('link','Link','Add a link')}${B('unlink','Unlink','Remove link')}${B('insertHorizontalRule','―','Divider line')}${B('removeFormat','Clear','Clear formatting of the selection')}<span class="tsep"></span>
    <select data-bind="fmtmg" title="Side margins">${Object.entries(MARGINS).map(([v,l])=>`<option value="${v}" ${db.prefs.mg===v?'selected':''}>${l} margins</option>`).join('')}</select>
    <select data-bind="fmtlh" title="Line spacing">${[['1.4','Tight'],['1.7','Normal'],['2','Roomy']].map(([v,l])=>`<option value="${v}" ${db.prefs.lh===v?'selected':''}>${l} spacing</option>`).join('')}</select>
-   <button type="button" class="tbb ${db.prefs.spell?'on':''}" data-act="togspell" title="Spellcheck on or off">Spellcheck</button><button type="button" class="tbb ${ui.pFocus?'on':''}" data-act="togfocus" title="Full-screen writing: only the editor">Focus</button><button type="button" class="tbb" data-act="hindi" title="Hindi typing help and Devanagari characters">हिं Hindi</button></div>`;
+   <button type="button" class="tbb ${db.prefs.spell?'on':''}" data-act="togspell" title="Spellcheck on or off">Spellcheck</button><button type="button" class="tbb" data-act="scrapcut" title="Cut the selected text out of the piece and keep it in Scraps" ${ro?'disabled':''}>✂ Move to scraps</button><button type="button" class="tbb" data-act="scrapsopen" title="Open the scraps for this piece">Scraps (${(p.scraps||[]).length})</button><button type="button" class="tbb ${ui.pFocus?'on':''}" data-act="togfocus" title="Full-screen writing: only the editor">Focus</button><button type="button" class="tbb" data-act="hindi" title="Hindi typing help and Devanagari characters">हिं Hindi</button></div>`;
   const pageHTML=`<div class="page"><div id="ptext" class="pedit" contenteditable="${ro?'false':'true'}" data-bind="piecehtml" data-ph="${ro?'Read only in the close read.':'Start writing…  English or हिन्दी'}" spellcheck="${db.prefs.spell}" style="line-height:${db.prefs.lh};padding-left:${db.prefs.mg}px;padding-right:${db.prefs.mg}px">${edHtml}</div></div>`;
   const writer=`${tb}${pageHTML}`;
   if(ui.pFocus)return `<div class="fx"><div class="fxbar"><span class="fxt">${esc(p.title)}</span><span class="fxinfo"><b id="pwc">${w.toLocaleString()}</b> words</span><button data-act="togfocus">Exit focus (Esc)</button></div>${tb}<div class="fxscroll">${pageHTML}</div></div>`;
@@ -672,6 +673,17 @@ function toMd(p){
   p.cards.map(cardById).filter(Boolean).forEach(c=>{const def=CARD_TYPES[c.type];out.push('## '+def.label+': '+c.name);(c.mentions||[]).forEach(m=>out.push('> “'+m.text+'”'));out.push('');[...def.groups,...COMMON].forEach((g,gi)=>g.qs.forEach((q,qi)=>{const id=(gi<def.groups.length?c.type:'common')+'.'+gi+'.'+qi;const as=live(c).filter(a=>a.q===id);if(as.length){out.push('**'+q+'**');as.forEach(a=>{const sd=a.seed?seedById(a.seed):null;out.push('- '+a.text+' ('+(a.ev?a.ev+'; ':'')+'from: '+(sd?seedName(sd):'no seed')+')')});out.push('')}}))});
   return out.join('\n');
 }
+
+function scrapsHTML(p){const ss=p.scraps||[],ro=p.phase==='close';
+  return `<div class="mbox scrapbox"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Scraps · ${esc(p.title)}</h3><button data-act="scrapsclose">Close</button></div><p class="hint">Text you cut from this piece. Nothing here counts toward your word totals. To add more, select text in the piece and press Move to scraps.</p>`+
+  (ss.length?ss.map(x=>`<div class="scrap"><div class="hint">${fmtD(x.date)} · ${PHASES[x.phase]?PHASES[x.phase].short:esc(x.phase||'')} · ${(x.words||0).toLocaleString()} words</div><div class="scrapt">${cleanHTML(x.html||'')}</div><input class="scrapn" data-bind="scrapnote" data-sid="${x.id}" value="${esc(x.note||'')}" placeholder="Why did you cut this? (optional)"><div class="row"><button data-act="scrapput" data-sid="${x.id}" ${ro?'disabled title="Read only in the close read"':''}>Put back in the piece</button><button data-act="scrapcopy" data-sid="${x.id}">Copy</button><button class="ghost" data-act="scrapdel" data-sid="${x.id}">Delete</button></div></div>`).join(''):'<div class="empty">No scraps yet.</div>')+`</div>`}
+function showScraps(){const p=ui.sel&&pieceById(ui.sel.id);if(!p)return;let w=$('#scrapwin');
+  if(!w){w=document.createElement('div');w.id='scrapwin';document.body.appendChild(w);
+    w.addEventListener('click',e=>{if(e.target===w)closeScraps()});
+    w.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeScraps()}})}
+  w.innerHTML=scrapsHTML(p)}
+function closeScraps(){const w=$('#scrapwin');if(w)w.remove();restoreSel()}
+function updateScrapBtn(p){const b=document.querySelector('[data-act=scrapsopen]');if(b)b.textContent='Scraps ('+(p.scraps||[]).length+')'}
 const ACT={
  tab(el){ui.tab=el.dataset.t;ui.sel=null;ui.pFocus=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});render()},
  open(el){ui.pFocus=false;ui.pieceBack=null;ui.tab=el.dataset.k;ui.sel={k:el.dataset.k,id:el.dataset.id};ui.from=el.dataset.k==='seeds'?el.dataset.id:null;ui.adding=null;ui.excerpt='';ui.newCard=false;render()},
@@ -684,6 +696,31 @@ const ACT={
  outcome(el){const p=pieceById(el.dataset.pid),k=el.dataset.o;const e=getLog(p);e.outcome=k;e.note=p.note||'';let nx=p.phase;if(k!=='continue'&&NEXT[p.phase]&&NEXT[p.phase][k])nx=NEXT[p.phase][k];const moved=nx!==p.phase;p.phase=nx;if(moved){p.phaseSince=TODAY();if(nx==='close')p.restFrom=TODAY()}save();render();toast(moved?'Moved to: '+PHASES[nx].label:'Session saved. Continue next time.')},
  publish(el){const p=pieceById(el.dataset.pid);p.status='published';save();render();toast('Marked published')},
  backplay(el){const p=pieceById(el.dataset.pid);p.phase='play';p.phaseSince=TODAY();save();render()},
+ scrapcut(){const ed=$('#ptext'),p=ed&&ui.sel&&pieceById(ui.sel.id);if(!p||ed.contentEditable==='false')return;const sel=getSelection();let r=null;
+   if(sel.rangeCount&&!sel.isCollapsed&&ed.contains(sel.anchorNode)&&ed.contains(sel.focusNode))r=sel.getRangeAt(0);else if(savedRange&&!savedRange.collapsed&&ed.contains(savedRange.commonAncestorContainer))r=savedRange;
+   if(!r){toast('Select the text you want to cut first');return}
+   const d=document.createElement('div');d.appendChild(r.cloneContents());let html=d.innerHTML;const text=htmlToText(html);if(!text.trim()){toast('Select the text you want to cut first');return}
+   r.deleteContents();
+   let n=r.startContainer;while(n&&n!==ed&&n.parentNode!==ed)n=n.parentNode;
+   const BL=/<(p|div|h[1-6]|blockquote|ul|ol)\b/i;
+   if(n&&n!==ed&&n.parentNode===ed&&!n.textContent.trim()&&!n.querySelector('img')){
+     if(!BL.test(html))html='<p>'+html+'</p>';
+     if(ed.children.length>1){const i=[...ed.childNodes].indexOf(n);n.remove();savedRange=document.createRange();savedRange.setStart(ed,i);savedRange.collapse(true)}else n.innerHTML='<br>'}
+   p.scraps=p.scraps||[];p.scraps.unshift({id:uid(),html,text,date:TODAY(),phase:p.phase,note:'',words:words(text)});syncEd();updateScrapBtn(p);toast('Moved to scraps: '+words(text)+' words')},
+ scrapsopen(){if(ui.sel&&pieceById(ui.sel.id))showScraps()},
+ scrapsclose(){closeScraps()},
+ scrapput(el){const p=ui.sel&&pieceById(ui.sel.id),x=p&&(p.scraps||[]).find(y=>y.id===el.dataset.sid),ed=$('#ptext');if(!x||!ed||ed.contentEditable==='false')return;
+   const r=(savedRange&&ed.contains(savedRange.commonAncestorContainer))?savedRange:null;trk.pasted=true;
+   if(/<(p|div|h[1-6]|blockquote|ul|ol)\b/i.test(x.html)){
+     const tmp=document.createElement('div');tmp.innerHTML=cleanHTML(x.html);const nodes=[...tmp.childNodes];let ref=null,before=false;
+     if(r){let n=r.startContainer;if(n===ed){ref=ed.childNodes[r.startOffset]||null;before=!!ref}else{while(n&&n.parentNode!==ed)n=n.parentNode;if(n&&n.parentNode===ed)ref=n}}
+     const only=ed.children.length===1&&!ed.textContent.trim();if(only)ed.innerHTML='';
+     nodes.forEach(nd=>{if(ref&&ref.parentNode===ed&&before)ed.insertBefore(nd,ref);else if(ref&&ref.parentNode===ed){ed.insertBefore(nd,ref.nextSibling);ref=nd}else ed.appendChild(nd)});
+     syncEd()}
+   else{ed.focus();const sel=getSelection();if(r){sel.removeAllRanges();sel.addRange(r)}else{const rr=document.createRange();rr.selectNodeContents(ed);rr.collapse(false);sel.removeAllRanges();sel.addRange(rr)}document.execCommand('insertHTML',false,cleanHTML(x.html))}
+   p.scraps=p.scraps.filter(y=>y!==x);save();updateScrapBtn(p);const w=$('#scrapwin');if(w)w.remove();toast('Put back in the piece')},
+ scrapcopy(el){const p=ui.sel&&pieceById(ui.sel.id),x=p&&(p.scraps||[]).find(y=>y.id===el.dataset.sid);if(!x)return;try{navigator.clipboard.writeText(x.text).then(()=>toast('Copied'),()=>toast('Could not copy'))}catch(e){toast('Could not copy')}},
+ async scrapdel(el){const p=ui.sel&&pieceById(ui.sel.id),x=p&&(p.scraps||[]).find(y=>y.id===el.dataset.sid);if(!x)return;if(!(await ask({title:'Delete this scrap?',message:'It will be removed for good.',ok:'Delete'})))return;p.scraps=p.scraps.filter(y=>y!==x);save();updateScrapBtn(p);showScraps()},
  fmt(el){const ed=$('#ptext');if(!ed||ed.contentEditable==='false')return;const c=el.dataset.cmd;
    if(c==='link'){ask({title:'Add a link',input:true,ok:'Add link',placeholder:'https://…'}).then(u=>{if(!u)return;restoreSel();document.execCommand('createLink',false,/^(https?:|mailto:)/i.test(u)?u:'https://'+u);syncEd()});return}
    ed.focus();document.execCommand('styleWithCSS',false,true);document.execCommand(c,false,el.dataset.val||null);syncEd();updateTb()},
@@ -757,6 +794,7 @@ document.addEventListener('input',e=>{const t=e.target,b=t.dataset&&t.dataset.bi
     const $w=$('#pwc');if($w)$w.textContent=nw.toLocaleString();const $l=$('#plock');if($l)$l.textContent=lockTail(nw,p);
     const tdy=todayStats(p);const a1=$('#ptdw');if(a1)a1.textContent=tdy.words.toLocaleString();const a2=$('#ptdm');if(a2)a2.textContent=mins(tdy.secs);
     save();clearTimeout(input.h);input.h=setTimeout(renderLeft,600)}
+  else if(b==='scrapnote'){const p=ui.sel&&pieceById(ui.sel.id),x=p&&(p.scraps||[]).find(y=>y.id===t.dataset.sid);if(x){x.note=t.value;save()}}
   else if(b==='fmtcolor'){restoreSel();document.execCommand('styleWithCSS',false,true);document.execCommand('foreColor',false,t.value);syncEd()}
   else if(b==='fmtbg'){restoreSel();document.execCommand('styleWithCSS',false,true);document.execCommand('hiliteColor',false,t.value);syncEd()}
   else if(b==='piecemarks'){pieceById(ui.sel.id).marks=t.value;save()}
