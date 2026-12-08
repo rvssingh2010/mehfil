@@ -380,12 +380,48 @@ function setSt(state,msg){stMsg=state;const el=document.getElementById('syncbox'
   el.innerHTML=h}
 function schedulePush(){if(!dirH)return;clearTimeout(pushT);pushT=setTimeout(push,1200);if(stMsg==='ok')setSt('saving')}
 async function wr(dir,name,obj){const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(JSON.stringify(obj,null,1));await w.close()}
+/* ---------- Close read exchange with the phone (closeread/<pieceId>.json) ---------- */
+const CRX_KEYS=['cm','mk','acts'];
+const crSig=o=>{const c=Object.assign({},o);delete c.u;delete c.sg;return JSON.stringify(c)};
+function crStampRound(r){const now=Date.now();r.del=r.del||{};r.au=r.au||{};r.fu=r.fu||{};r.asg=r.asg||{};r.fsg=r.fsg||{};const seen=new Set();
+  CRX_KEYS.forEach(k=>r[k].forEach(it=>{seen.add(it.id);const g=crSig(it);if(it.sg!==g){it.sg=g;it.u=now}}));
+  (r.ids||[]).forEach(id=>{if(!seen.has(id)&&!r.del[id])r.del[id]=now});r.ids=[...seen];
+  for(const q of Object.keys(r.ans)){const v=r.ans[q]||'';if(r.asg[q]!==v){r.asg[q]=v;r.au[q]=now}}
+  ['mdone','sdone'].forEach(f=>{if(r.fsg[f]!==!!r[f]){r.fsg[f]=!!r[f];r.fu[f]=now}})}
+function crMerge(r,x){let ch=false;r.del=r.del||{};r.au=r.au||{};r.fu=r.fu||{};r.asg=r.asg||{};r.fsg=r.fsg||{};
+  for(const [id,u] of Object.entries(x.del||{}))if((r.del[id]||0)<u)r.del[id]=u;
+  CRX_KEYS.forEach(k=>{const loc=r[k];
+    for(const it of (x[k]||[])){const d=r.del[it.id];if(d&&d>=(it.u||0))continue;const i=loc.findIndex(y=>y.id===it.id);
+      if(i<0){const n=Object.assign({},it);n.sg=crSig(n);loc.push(n);ch=true}
+      else if((it.u||0)>(loc[i].u||0)){const n=Object.assign({},it);n.sg=crSig(n);loc[i]=n;ch=true}}
+    for(let i=loc.length-1;i>=0;i--){const d=r.del[loc[i].id];if(d&&d>=(loc[i].u||0)){loc.splice(i,1);ch=true}}});
+  for(const [q,o] of Object.entries(x.ans||{})){if((o.u||0)>(r.au[q]||0)){if((r.ans[q]||'')!==(o.t||'')){r.ans[q]=o.t||'';ch=true}r.au[q]=o.u;r.asg[q]=o.t||''}}
+  for(const f of ['mdone','sdone']){const o=(x.flags||{})[f];if(o&&(o.u||0)>(r.fu[f]||0)){if(!!r[f]!==!!o.v){r[f]=!!o.v;ch=true}r.fu[f]=o.u;r.fsg[f]=!!o.v}}
+  return ch}
+function crExport(p,r){const ans={};for(const q of Object.keys(r.ans))ans[q]={t:r.ans[q],u:(r.au||{})[q]||0};
+  const it=k=>r[k].map(o=>{const c=Object.assign({},o);delete c.sg;return c});
+  return {pid:p.id,title:p.title||'',rid:r.id,n:r.n,html:r.html,rest:restUntil(p)||'',skip:!!p.restSkip,ans,cm:it('cm'),mk:it('mk'),acts:it('acts'),del:r.del||{},flags:{mdone:{v:!!r.mdone,u:(r.fu||{}).mdone||0},sdone:{v:!!r.sdone,u:(r.fu||{}).sdone||0}}}}
+async function crSyncAll(){if(!dirH)return false;const base=db.crBase=db.crBase||{};let changed=false;let cd=null;
+  for(const p of db.pieces){const r=!isNote(p)&&p.phase==='close'?crCur(p):null;const live=r&&r.state==='open';
+    if(!live){if(base[p.id]&&base[p.id]!=='gone'){cd=cd||await dirH.getDirectoryHandle('closeread',{create:true});await wr(cd,p.id+'.json',{pid:p.id,gone:true});base[p.id]='gone'}continue}
+    cd=cd||await dirH.getDirectoryHandle('closeread',{create:true});
+    crStampRound(r);
+    try{const fh=await cd.getFileHandle(p.id+'.json');const x=JSON.parse(await (await fh.getFile()).text());
+      if(x&&!x.gone&&x.rid===r.id){if(crMerge(r,x))changed=true;if(x.skip&&!p.restSkip&&p.restFrom){p.restSkip=true;changed=true}}}catch(e){}
+    crStampRound(r);
+    const exp=crExport(p,r);const sg=JSON.stringify(exp);
+    if(base[p.id]!==sg){await wr(cd,p.id+'.json',exp);base[p.id]=sg}}
+  return changed}
+
 async function push(){if(!dirH)return;if(pushing){schedulePush();return}pushing=true;
   try{const sd=await dirH.getDirectoryHandle('seeds',{create:true});const base=db.syncBase=db.syncBase||{};
     for(const x of db.seeds){if(base[x.id]!==x.updated){await wr(sd,x.id+'.json',{id:x.id,title:x.title,text:x.text,why:x.why,later:x.later,dig:x.dig||{},hooks:x.hooks||[],updated:x.updated});base[x.id]=x.updated}}
     for(const [id,t] of Object.entries(db.tomb||{})){if(base[id]!==t){await wr(sd,id+'.json',{id,deleted:true,updated:t});base[id]=t}}
     const lib=Object.assign({},db,{seeds:undefined,seedCards:Object.fromEntries(db.seeds.map(x=>[x.id,x.cards||[]]))});
-    await wr(dirH,'library.json',lib);lastSaved=Date.now();
+    let crch=false;try{crch=await crSyncAll()}catch(e){}
+    const lib2=Object.assign({},db,{seeds:undefined,seedCards:Object.fromEntries(db.seeds.map(x=>[x.id,x.cards||[]]))});
+    await wr(dirH,'library.json',lib2);lastSaved=Date.now();
+    if(crch){const ae=document.activeElement;if(!(ae&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)||ae&&ae.isContentEditable))render();toast('Marks from your phone were added to the close read.')}
     try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
     setSt('ok')}catch(e){setSt('err',e.message)}
   pushing=false}
