@@ -24,6 +24,21 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.ghost
 textarea{flex:1;width:100%;border:0;outline:0;resize:none;background:transparent;font-size:var(--fs,22px);line-height:1.6;font-family:inherit;padding:16px;color:var(--ink);min-height:60vh}
 .bar{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
 .bar .sp{flex:1}
+
+.tabs{display:flex;gap:6px;padding:8px 16px;border-bottom:1px solid var(--line);overflow-x:auto}.tabs button{flex:1;white-space:nowrap;padding:8px 6px;font-size:15px}.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.crbody{padding:12px 16px 120px}.frozen{font-size:var(--fs,20px);line-height:1.7;-webkit-user-select:text;user-select:text}.frozen p{margin:0 0 .9em}
+.hl{border-radius:3px;color:inherit}.hl-cm{background:#cfe3ff}.hl-mk{background:#ffe2a8}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle}.sw.cm{background:#cfe3ff}.sw.mk{background:#ffe2a8}
+.hint{color:var(--mute);font-size:13px;margin:6px 0}.ok{color:#2e6b3c;font-size:14px}.empty{color:var(--mute);padding:30px 8px;text-align:center}
+h3{margin:18px 0 4px;font-size:16px;color:var(--acc)}label.q{display:block;margin:10px 0 4px;font-size:15px}
+textarea.ans,textarea.actt,#shtext{width:100%;min-height:0;flex:none;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
+.crit{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.crit.cm{border-left:4px solid #8ab4f8}.crit.mk{border-left:4px solid #f0b44c}
+.crq{font-style:italic;color:#444;margin-bottom:6px}.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.fin{margin:18px 0;display:flex;gap:10px;align-items:center}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tagchip{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:14px;background:#fff}.tagchip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.selbar{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}.selbar[hidden]{display:none}.selbar button{box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:6}.sheet{position:fixed;left:0;right:0;bottom:0;max-height:85vh;overflow:auto;background:var(--bg);border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));z-index:7;max-width:640px;margin:0 auto}
+.seg{display:flex;gap:6px;margin:8px 0}.seg button{flex:1}.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tipbox{background:#fff6e5;border:1px solid #f0d9a8;border-radius:10px;padding:8px 10px;font-size:14px;margin:6px 0}#shnote{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+.rest{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
 </style></head><body>
 <div id="app"></div>
 <script src="../config.js"></script>
@@ -39,10 +54,11 @@ const ui={open:null,msg:'',kind:''};
 const $=s=>document.querySelector(s);
 const sd=id=>S.seeds.find(x=>x.id===id);
 const sigOf=x=>JSON.stringify([x.title||'',x.text||'',x.why||'',x.later||'',x.dig||{},(x.hooks||[]).slice().sort()]);
-const pending=()=>S.seeds.filter(x=>S.base[x.id]!==x.updated).length+Object.keys(S.tomb).filter(id=>S.base[id]!==S.tomb[id]).length;
+const pending=()=>crDirty()+S.seeds.filter(x=>S.base[x.id]!==x.updated).length+Object.keys(S.tomb).filter(id=>S.base[id]!==S.tomb[id]).length;
 
 /* ---------- screens ---------- */
 function render(){
+  if(ui.crOpen)return renderCR();
   const app=$('#app');
   if(ui.open){const x=sd(ui.open);if(!x){ui.open=null;return render()}
     app.innerHTML=`<header><button class="ghost" data-a="back">‹ Seeds</button><h1></h1><button data-a="fsm" aria-label="Smaller text">A−</button><button data-a="fsp" aria-label="Larger text">A+</button><button class="ghost" data-a="del">Delete</button></header>
@@ -51,8 +67,9 @@ function render(){
     const ta=$('#ta');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);return}
   const list=[...S.seeds].sort((a,b)=>(b.updated||0)-(a.updated||0));
   const p=pending();
+  if(ui.tab==='cr'){app.innerHTML=`<header><h1>Close read</h1><button data-a="sync">${tokenValid()?'Sync':'Sync…'}</button></header>${homeTabs()}<div class="st ${ui.kind}" id="st">${statusText(p)}</div><div class="list">${crHome()}</div>`;return}
   app.innerHTML=`<header><h1>Seeds</h1><button data-a="sync">${tokenValid()?'Sync':'Sync…'}</button></header>
-    <div class="st ${ui.kind}" id="st">${statusText(p)}</div>
+    ${homeTabs()}<div class="st ${ui.kind}" id="st">${statusText(p)}</div>
     <div class="list">${list.map(x=>`<div class="item" data-a="open" data-id="${x.id}"><div class="t">${esc((x.text||'').trim()||'(empty)')}</div><small>${new Date(x.updated).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${S.base[x.id]===x.updated?'':' · not synced yet'}</small></div>`).join('')||'<div class="empty">No seeds yet.<br>Tap ＋ to write one.</div>'}</div>
     <button class="pri fab" data-a="new" aria-label="New seed">＋</button>`;
 }
@@ -65,6 +82,7 @@ function statusText(p){
 }
 function setMsg(m,k){ui.msg=m;ui.kind=k||'';const el=$('#st');if(el){el.className='st '+ui.kind;el.innerHTML=esc(m)}}
 
+function homeTabs(){return `<div class="tabs home"><button class="${ui.tab==='cr'?'':'on'}" data-c="home" data-t="seeds">Seeds</button><button class="${ui.tab==='cr'?'on':''}" data-c="home" data-t="cr">Close read${crList().length?' ('+crList().length+')':''}</button></div>`}
 /* ---------- editing ---------- */
 let autoT=null;
 document.addEventListener('input',e=>{if(e.target.id!=='ta')return;const x=sd(ui.open);if(!x)return;x.text=e.target.value;x.updated=Date.now();save();ui.msg='';
@@ -99,16 +117,18 @@ async function g(url,opt){opt=opt||{};const r=await fetch(url,Object.assign({},o
   if(r.status===401){tok=null;try{localStorage.removeItem(KEY+'-tok')}catch(e){}throw new Error('Signed out. Tap Sync to sign in again.')}
   if(!r.ok)throw new Error('Drive said '+r.status);return r}
 async function listAll(q,fields){let out=[],pt='';do{const r=await g(`${API}/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(${fields})&pageSize=1000${pt?'&pageToken='+pt:''}`);const j=await r.json();out=out.concat(j.files||[]);pt=j.nextPageToken||''}while(pt);return out}
-async function ensureFolders(){if(S.folder&&S.seedsDir)return;
+async function ensureFolders(){if(S.folder&&S.seedsDir&&S.crDir)return;if(S.folder&&S.seedsDir){await ensureCr();return}
   const fs=await listAll("name='Mehfil' and mimeType='application/vnd.google-apps.folder' and trashed=false",'id,name');
   if(!fs.length)throw new Error('No folder called Mehfil found in this Google account’s Drive.');
   let chosen=null,sub=null;
   for(const f of fs){const s=await listAll(`'${f.id}' in parents and name='seeds' and mimeType='application/vnd.google-apps.folder' and trashed=false`,'id');if(s.length){chosen=f;sub=s[0].id;break}}
   if(!chosen){chosen=fs[0];const r=await g(`${API}/files?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'seeds',mimeType:'application/vnd.google-apps.folder',parents:[chosen.id]})});sub=(await r.json()).id}
-  S.folder=chosen.id;S.seedsDir=sub;save()}
-async function upload(name,obj,fid){const body=JSON.stringify(obj);
+  S.folder=chosen.id;S.seedsDir=sub;save();await ensureCr()}
+async function ensureCr(){const c=await listAll(`'${S.folder}' in parents and name='closeread' and mimeType='application/vnd.google-apps.folder' and trashed=false`,'id');
+  if(c.length)S.crDir=c[0].id;else{const r=await g(`${API}/files?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'closeread',mimeType:'application/vnd.google-apps.folder',parents:[S.folder]})});S.crDir=(await r.json()).id}save()}
+async function upload(name,obj,fid,dir){const body=JSON.stringify(obj);
   if(fid){const r=await g(`${UP}/${fid}?uploadType=media&fields=id,modifiedTime`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});return r.json()}
-  const b='mehfil'+Date.now();const mp=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name,parents:[S.seedsDir]})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
+  const b='mehfil'+Date.now();const mp=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name,parents:[dir||S.seedsDir]})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
   const r=await g(`${UP}?uploadType=multipart&fields=id,modifiedTime`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:mp});return r.json()}
 function merge(f){const fu=f.updated||0,loc=sd(f.id);let ch=false;
   if(f.deleted){S.tomb[f.id]=Math.max(S.tomb[f.id]||0,fu);S.base[f.id]=fu;if(loc&&(loc.updated||0)<=fu){S.seeds=S.seeds.filter(x=>x!==loc);if(ui.open===f.id)ui.open=null;ch=true}return ch}
@@ -131,8 +151,9 @@ async function sync(quiet){if(busy)return;busy=true;
       if(merge(j))changed++;S.files[id]={fid:f.id,mt:f.modifiedTime}}
     for(const x of S.seeds){if(S.base[x.id]!==x.updated){const r=await upload(x.id+'.json',{id:x.id,title:x.title||'',text:x.text,why:x.why||'',later:x.later||'',dig:x.dig||{},hooks:x.hooks||[],updated:x.updated},(S.files[x.id]||{}).fid);S.files[x.id]={fid:r.id,mt:r.modifiedTime};S.base[x.id]=x.updated}}
     for(const [id,t] of Object.entries(S.tomb)){if(S.base[id]!==t){const r=await upload(id+'.json',{id,deleted:true,updated:t},(S.files[id]||{}).fid);S.files[id]={fid:r.id,mt:r.modifiedTime};S.base[id]=t}}
+    try{changed+=await crSync()}catch(e){if(!quiet)throw e}
     S.last=Date.now();save();ui.msg='';ui.kind='ok';
-    if(ui.open&&changed&&document.activeElement&&document.activeElement.id==='ta'){/* leave the box alone while typing */}else render();
+    if((ui.open||ui.crOpen)&&changed&&document.activeElement&&/^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)||ui.sheet){/* leave the box alone while typing */}else render();
     setMsg('✓ Synced at '+new Date(S.last).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(changed?' · '+changed+' updated from Drive':''),'ok')
   }catch(e){ui.msg=quiet?'':e.message;ui.kind=quiet?'':'warn';if(!quiet)setMsg(e.message,'warn');else{const el=$('#st');if(el&&!ui.open)render()}}
   busy=false}
@@ -140,7 +161,163 @@ window.addEventListener('online',()=>{if(tokenValid())sync(true);else render()})
 window.addEventListener('offline',render);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(tokenValid())sync(true)}});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js').catch(()=>{});
-window.__phone={get S(){return S},sync:()=>sync(false),render,ui};
+function tnodes(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const a=[];let n,o=0;while((n=w.nextNode())){a.push({n,s:o,e:o+n.nodeValue.length});o+=n.nodeValue.length}return a}
+function offs(root,r){const a=document.createRange();a.selectNodeContents(root);a.setEnd(r.startContainer,r.startOffset);const s=a.toString().length;return[s,s+r.toString().length]}
+function rngAt(root,s,e){const t=tnodes(root);if(!t.length)return null;const r=document.createRange();
+ const a=t.find(x=>s<x.e)||t[t.length-1];r.setStart(a.n,Math.max(0,Math.min(a.n.nodeValue.length,s-a.s)));
+ const b=t.find(x=>e<=x.e&&e>x.s)||t[t.length-1];r.setEnd(b.n,Math.max(0,Math.min(b.n.nodeValue.length,e-b.s)));return r}
+function wrapRange(root,s,e,attrs){const t=tnodes(root);for(const x of t){const a=Math.max(s,x.s),b=Math.min(e,x.e);if(a>=b)continue;let n=x.n;const lo=a-x.s,hi=b-x.s;
+  if(hi<n.nodeValue.length)n.splitText(hi);if(lo>0)n=n.splitText(lo);
+  const m=document.createElement('mark');for(const k in attrs)m.setAttribute(k,attrs[k]);n.parentNode.insertBefore(m,n);m.appendChild(n)}}
+function sentAt(root,node,off){const pr=document.createRange();pr.setStart(node,off);pr.collapse(true);const pos=offs(root,pr)[0];
+ let blk=node.nodeType===3?node.parentNode:node;while(blk&&blk.parentNode!==root)blk=blk.parentNode;if(!blk)return null;
+ const br=document.createRange();br.selectNodeContents(blk);const bs=offs(root,br)[0];const txt=blk.textContent;
+ const re=/[^.!?।\n]+(?:[.!?।]+["'”’)\]]*)?|[.!?।]+["'”’)\]]*/g;let m;
+ while((m=re.exec(txt))){const a=bs+m.index,b=a+m[0].length;if(pos>=a&&pos<=b){const lead=m[0].match(/^\s*/)[0].length,trail=m[0].match(/\s*$/)[0].length;const s=a+lead,e=b-trail;return e>s?[s,e]:null}}
+ return null}
+const MACRO=[
+ ['Narration',['Define the narrative voice and describe what it is interested in.','How strong is the POV of the narrative voice as compared to the POV of characters? Should it be the way it is?']],
+ ['Situation',['What is the situation/deviation the characters are responding to? Is the situation clear or ambiguous?','Is the situation high-stakes enough for the characters? If yes, why?']],
+ ['Characters',['How well do we know the physical features of the characters? Do we need to know it? If not, why?','How well do we know the background of the characters? Do we need to know it? If not, why?','How specific/peculiar is the physical/emotional behaviour of the characters in the given situation?']],
+ ['Place',['How well do we know the place/surrounding where the story is happening? Do we need to know it? If not, why?']],
+ ['Order of revelation',['Is the order of revelation maintaining the tension-resolution cycle? Or what-so what cycle?']]];
+const TAGS=[
+ {k:'sound',n:'Rhythm and sound',d:'The sentence doesn’t sound good when read aloud. It may be clunky, hard to say, or have clashing or repeated sounds that you notice by accident.',q:'Does my tongue trip when I read it out loud?'},
+ {k:'pad',n:'Padding',d:'Words that take up space but add no meaning. Cutting them leaves the meaning exactly the same.',q:'If I delete this word or phrase, do I lose anything?'},
+ {k:'adv',n:'Adverbs and adjectives',d:'A describing word is doing a job the main word should do. It props up a weak noun or verb, repeats what that word already says, or just adds emphasis. A describing word is fine when it makes the thing more specific or vivid.',q:'Would a stronger noun or verb make this word unnecessary?'},
+ {k:'cliche',n:'Cliché or showy',d:'The phrase is one you’ve read many times, or the word is fancy for its own sake. A swapped-in synonym also belongs here, if you only used it to avoid repeating a word. The writing draws attention to itself instead of to what it says.',q:'Did I choose this because it’s true, or because it sounds like writing?'},
+ {k:'vague',n:'Vague',d:'The reader can’t picture or feel anything. The sentence stays abstract and general, or uses a long, heavy word where a short, plain one would do.',q:'What exactly would someone see, hear or feel here?'},
+ {k:'bverb',n:'Buried verb',d:'The real action is hidden inside a noun, so the sentence needs extra words to carry it. A stack of nouns joined together has the same effect, because the reader has to untangle it.',q:'What is actually happening here, and can I say it with a verb?'},
+ {k:'wverb',n:'Weak verb',d:'The verb has little energy. It may only link things, as with “is” or “was”. It may be a passive that hides who did the action. It may be piled up with “might” or “could”, or be a loose “-ing” word where it’s unclear who is doing what.',q:'Who does what here, and is the verb doing real work?'},
+ {k:'stuff',n:'Overstuffed',d:'Too much is packed into one sentence. By the end, you or the reader forget how it started. Clauses sit inside other clauses, and the main point arrives late.',q:'Can I hold the whole sentence in my head at once?'},
+ {k:'ambig',n:'Ambiguous',d:'The sentence can mean more than one thing. A word like “she”, “it” or “this” may point at nothing clear, or a phrase may be attached to the wrong part of the sentence.',q:'Could a reader take this a different way from what I meant?'},
+ {k:'other',n:'Others',d:'Something is wrong, but it doesn\u2019t fit any of the nine reasons above. Use the note to say what it is, in your own words.',q:'What exactly bothers me here, and can I say it in one line?'}];
+
+/* ---------- Close read (mark only) ---------- */
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const tagBy=k=>TAGS.find(t=>t.k===k);
+S.cr=S.cr||{};S.crDir=S.crDir||null;
+const crList=()=>Object.values(S.cr).sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+const crDirty=()=>crList().filter(x=>x.dirty).length;
+function crMergeX(L,x){let ch=false;L.del=L.del||{};L.ans=L.ans||{};L.flags=L.flags||{};
+  for(const [id,u] of Object.entries(x.del||{}))if((L.del[id]||0)<u)L.del[id]=u;
+  for(const k of ['cm','mk','acts']){L[k]=L[k]||[];
+    for(const it of (x[k]||[])){const d=L.del[it.id];if(d&&d>=(it.u||0))continue;const i=L[k].findIndex(y=>y.id===it.id);
+      if(i<0){L[k].push(it);ch=true}else if((it.u||0)>(L[k][i].u||0)){L[k][i]=it;ch=true}}
+    for(let i=L[k].length-1;i>=0;i--){const d=L.del[L[k][i].id];if(d&&d>=(L[k][i].u||0)){L[k].splice(i,1);ch=true}}}
+  for(const [q,o] of Object.entries(x.ans||{}))if((o.u||0)>((L.ans[q]||{}).u||0)){L.ans[q]=o;ch=true}
+  for(const f of ['mdone','sdone']){const o=(x.flags||{})[f];if(o&&(o.u||0)>((L.flags[f]||{}).u||0)){L.flags[f]=o;ch=true}}
+  if(x.rest!==L.rest){L.rest=x.rest;ch=true}if(x.skip&&!L.skip){L.skip=true;ch=true}
+  if(x.title!==L.title){L.title=x.title;ch=true}
+  return ch}
+function crTouch(L){L.dirty=true;save();clearTimeout(autoT);autoT=setTimeout(()=>{if(tokenValid())sync(true)},5000)}
+const cX=()=>S.cr[ui.crOpen];
+const resting=L=>L.rest&&L.rest>today()&&!L.skip;
+function crUnique(){return uid()}
+function crPaint(L){const el=$('#crtext');if(!el)return;el.innerHTML=L.html;const it=[];
+  (L.cm||[]).forEach(c=>it.push([c.s,c.e,'hl hl-cm',c.id]));(L.mk||[]).forEach(c=>it.push([c.s,c.e,'hl hl-mk',c.id]));
+  it.sort((a,b)=>a[0]-b[0]);it.forEach(i=>wrapRange(el,i[0],i[1],{class:i[2],'data-hid':i[3]}))}
+function crHome(){const l=crList();
+  return l.length?l.map(x=>`<div class="item" data-c="cropen" data-id="${x.pid}"><div class="t" style="font-size:19px">${esc(x.title||'(untitled)')}</div><small>Draft ${x.n} · ${(x.mk||[]).length} marked · ${(x.cm||[]).length} comments${resting(x)?' · resting until '+x.rest:''}${x.dirty?' · not synced yet':''}</small></div>`).join('')
+   :'<div class="empty">No story is in Close read right now.<br>On your Mac, move a story to Close read and sync. It will show up here.</div>'}
+function renderCR(){const L=cX();if(!L){ui.crOpen=null;return render()}const app=$('#app');const tab=ui.crTab||'draft';
+  const tabs=[['draft','Draft'],['macro','1 · Macro'],['sent','2 · Sentences'],['acts','3 · Actions']];
+  let body='';
+  if(resting(L)){body=`<div class="rest"><b>This draft is resting until ${esc(L.rest)}.</b><p>You’re meant to come back to it with fresh eyes. If you want to read it now, you can.</p><button class="pri" data-c="skip">Start the close read early</button></div>`}
+  else if(tab==='draft'){body=`<div class="hint">Tap a sentence to mark it. To mark a passage, hold on a word and drag, then tap the button that appears. Tap a coloured passage to change it. <span class="sw cm"></span> comment <span class="sw mk"></span> marked</div><div id="crtext" class="frozen"></div>`}
+  else if(tab==='macro'){const ans=L.ans||{};body=MACRO.map((g,gi)=>`<h3>${esc(g[0])}</h3>`+g[1].map((q,qi)=>{const k='m.'+gi+'.'+qi;return `<label class="q">${esc(q)}</label><textarea class="ans" data-q="${k}" rows="3" placeholder="Your answer…">${esc((ans[k]||{}).t||'')}</textarea>`}).join('')).join('')+
+    `<div class="fin">${((L.flags||{}).mdone||{}).v?'<span class="ok">✓ Round 1 finished</span>':''}<button class="${((L.flags||{}).mdone||{}).v?'':'pri'}" data-c="fin" data-f="mdone">${((L.flags||{}).mdone||{}).v?'Reopen round 1':'Finish round 1'}</button></div>`}
+  else if(tab==='sent'){const all=[...(L.mk||[]).map(x=>['mk',x]),...(L.cm||[]).map(x=>['cm',x])].sort((a,b)=>a[1].s-b[1].s);
+    body=(all.length?all.map(([k,x])=>`<div class="crit ${k}"><div class="crq" data-c="edit" data-id="${x.id}">“${esc(shortQ(x.quote))}”</div>${k==='mk'?`<div class="tags">${(x.tags||[]).map(t=>`<span class="tagchip on">${esc((tagBy(t)||{n:t}).n)}</span>`).join('')||'<span class="hint">No reason chosen</span>'}</div>${x.note?`<div>${esc(x.note)}</div>`:''}`:`<div>${esc(x.text||'')}</div>`}<div class="row">${(L.acts||[]).some(a=>a.src===k&&a.ref===x.id)?'<span class="ok">✓ Actionable made</span>':`<button data-c="mkact" data-k="${k}" data-id="${x.id}">Make an actionable</button>`}<button class="ghost" data-c="edit" data-id="${x.id}">Edit</button></div></div>`).join(''):'<div class="empty">Nothing marked yet. Go to Draft and tap a sentence.</div>')+
+    `<div class="fin">${((L.flags||{}).sdone||{}).v?'<span class="ok">✓ Round 2 finished</span>':''}<button class="${((L.flags||{}).sdone||{}).v?'':'pri'}" data-c="fin" data-f="sdone">${((L.flags||{}).sdone||{}).v?'Reopen round 2':'Finish round 2'}</button></div>`}
+  else{body=((L.acts||[]).length?L.acts.map(a=>`<div class="crit"><div class="hint">${a.quote?'“'+esc(shortQ(a.quote))+'”':'Your own'}${(a.tags||[]).length?' · '+a.tags.map(t=>esc((tagBy(t)||{n:t}).n)).join(', '):''}</div><textarea class="actt" data-id="${a.id}" rows="2" placeholder="What will you change?">${esc(a.text||'')}</textarea><div class="row"><button class="ghost" data-c="actdel" data-id="${a.id}">Delete</button></div></div>`).join(''):'<div class="empty">No actionables yet.</div>')+`<button class="pri" data-c="actnew" style="margin:12px 0">＋ Write an actionable</button><div class="hint">Finishing the close read and doing the rewrite happens on your Mac.</div>`}
+  app.innerHTML=`<header><button class="ghost" data-c="crback">‹ Close read</button><h1 style="font-size:16px">${esc(L.title||'')}</h1><button data-a="fsm">A−</button><button data-a="fsp">A+</button></header>
+   <div class="tabs">${tabs.map(t=>`<button class="${t[0]===tab?'on':''}" data-c="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
+   <div class="crbody">${body}</div><div id="selbar" class="selbar" hidden><button class="pri" data-c="selmark">Mark or comment on selected passage</button></div><div id="sheet"></div>`;
+  if(tab==='draft'&&!resting(L))crPaint(L);renderSheet()}
+const shortQ=(t,n)=>{t=(t||'').replace(/\s+/g,' ').trim();n=n||80;return t.length>n?t.slice(0,n-1)+'…':t};
+function renderSheet(){const el=$('#sheet');if(!el)return;const sh=ui.sheet;if(!sh){el.innerHTML='';return}
+  const hint=sh.hint?`<div class="tipbox"><b>${esc(sh.hint.n)}.</b> ${esc(sh.hint.d)}<br><i>${esc(sh.hint.q)}</i></div>`:'';
+  el.innerHTML=`<div class="scrim" data-c="shclose"></div><div class="sheet"><div class="crq">“${esc(shortQ(sh.quote,160))}”</div>
+   <div class="seg"><button class="${sh.mode==='mk'?'on':''}" data-c="shmode" data-m="mk">Mark a problem</button><button class="${sh.mode==='cm'?'on':''}" data-c="shmode" data-m="cm">Comment</button></div>
+   ${sh.mode==='mk'?`<div class="hint">Why doesn’t it read well? Optional. Pick any that apply.</div><div class="tags">${TAGS.map(t=>`<span class="tagchip ${sh.tags.includes(t.k)?'on':''}" data-c="shtag" data-k="${t.k}">${esc(t.n)}</span>`).join('')}</div><div id="shhint">${hint}</div><input id="shnote" placeholder="Note (optional)" value="${esc(sh.note||'')}">`
+   :`<textarea id="shtext" rows="4" placeholder="Your comment on this passage…">${esc(sh.text||'')}</textarea>`}
+   <div class="row"><button class="pri" data-c="shsave">Save</button><button data-c="shclose">Cancel</button>${sh.id?'<button class="ghost" data-c="shdel">Delete</button>':''}</div></div>`}
+function openSheet(s,e,quote,id){const L=cX();let sh={s,e,quote,mode:'mk',tags:[],note:'',text:'',id:null,hint:null};
+  if(id){const m=(L.mk||[]).find(x=>x.id===id),c=(L.cm||[]).find(x=>x.id===id);
+    if(m)sh=Object.assign(sh,{id,s:m.s,e:m.e,quote:m.quote,mode:'mk',tags:(m.tags||[]).slice(),note:m.note||''});
+    else if(c)sh=Object.assign(sh,{id,s:c.s,e:c.e,quote:c.quote,mode:'cm',text:c.text||''})}
+  ui.sheet=sh;const b=$('#selbar');if(b)b.hidden=true;renderSheet()}
+function shRead(){const sh=ui.sheet;if(!sh)return;const n=$('#shnote'),t=$('#shtext');if(n)sh.note=n.value;if(t)sh.text=t.value}
+const crClick={
+ cropen(el){ui.crOpen=el.dataset.id;ui.crTab='draft';ui.sheet=null;render()},
+ crback(){ui.crOpen=null;ui.sheet=null;render()},
+ tab(el){ui.crTab=el.dataset.t;ui.sheet=null;render()},
+ skip(){const L=cX();L.skip=true;crTouch(L);render()},
+ fin(el){const L=cX();const f=el.dataset.f;L.flags=L.flags||{};const cur=(L.flags[f]||{}).v;
+   if(!cur&&f==='mdone'){const blanks=MACRO.reduce((a,g,gi)=>a+g[1].filter((q,qi)=>!(((L.ans||{})['m.'+gi+'.'+qi]||{}).t||'').trim()).length,0);if(blanks&&!confirm(blanks+' question'+(blanks>1?'s are':' is')+' blank. Finish round 1 anyway?'))return}
+   L.flags[f]={v:!cur,u:Date.now()};crTouch(L);render()},
+ edit(el){openSheet(0,0,'',el.dataset.id)},
+ selmark(){const r=ui.selR;if(!r)return;openSheet(r.s,r.e,r.quote)},
+ shclose(){ui.sheet=null;renderSheet()},
+ shmode(el){shRead();ui.sheet.mode=el.dataset.m;renderSheet()},
+ shtag(el){shRead();const sh=ui.sheet,k=el.dataset.k;const i=sh.tags.indexOf(k);if(i>=0)sh.tags.splice(i,1);else{sh.tags.push(k);sh.hint=tagBy(k)}
+   el.classList.toggle('on',sh.tags.includes(k));const h=$('#shhint');if(h){const t=sh.hint;h.innerHTML=t?`<div class="tipbox"><b>${esc(t.n)}.</b> ${esc(t.d)}<br><i>${esc(t.q)}</i></div>`:''}},
+ shsave(){shRead();const L=cX(),sh=ui.sheet;const now=Date.now();
+   if(sh.mode==='cm'&&!(sh.text||'').trim()){alert('Write the comment first.');return}
+   const mkO=()=>({id:sh.id||uid(),s:sh.s,e:sh.e,quote:sh.quote,tags:sh.tags.slice(),note:sh.note||'',u:now});
+   const cmO=()=>({id:sh.id||uid(),s:sh.s,e:sh.e,quote:sh.quote,text:sh.text,u:now});
+   L.mk=L.mk||[];L.cm=L.cm||[];
+   if(sh.id){/* editing: same id, may switch type */
+     const im=L.mk.findIndex(x=>x.id===sh.id),ic=L.cm.findIndex(x=>x.id===sh.id);
+     if(sh.mode==='mk'){if(im>=0)L.mk[im]=mkO();else{L.mk.push(mkO());if(ic>=0){L.cm.splice(ic,1);L.del[sh.id]=now}}}
+     else{if(ic>=0)L.cm[ic]=cmO();else{L.cm.push(cmO());if(im>=0){L.mk.splice(im,1);L.del[sh.id]=now}}}
+     /* a type switch keeps the same id: drop the tombstone so the new copy survives */
+     if(L.del[sh.id]&&(L.mk.some(x=>x.id===sh.id)||L.cm.some(x=>x.id===sh.id))){sh.id=uid();const arr=sh.mode==='mk'?L.mk:L.cm;arr[arr.length-1].id=sh.id}}
+   else if(sh.mode==='mk')L.mk.push(mkO());else L.cm.push(cmO());
+   ui.sheet=null;crTouch(L);render()},
+ shdel(){const L=cX(),id=ui.sheet.id;L.del=L.del||{};L.mk=(L.mk||[]).filter(x=>x.id!==id);L.cm=(L.cm||[]).filter(x=>x.id!==id);L.del[id]=Date.now();
+   (L.acts||[]).filter(a=>a.ref===id&&a.src!=='own').forEach(a=>{a.ref=null});ui.sheet=null;crTouch(L);render()},
+ mkact(el){const L=cX(),k=el.dataset.k,id=el.dataset.id;const x=(L[k]||[]).find(y=>y.id===id);if(!x)return;
+   L.acts=L.acts||[];L.acts.push({id:uid(),text:k==='cm'?(x.text||''):'',src:k,ref:id,quote:x.quote,tags:k==='mk'?(x.tags||[]).slice():[],st:'open',why:'',u:Date.now()});
+   ui.crTab='acts';crTouch(L);render()},
+ actnew(){const L=cX();L.acts=L.acts||[];L.acts.push({id:uid(),text:'',src:'own',ref:null,quote:'',tags:[],st:'open',why:'',u:Date.now()});crTouch(L);render()},
+ actdel(el){const L=cX();L.del=L.del||{};L.acts=(L.acts||[]).filter(a=>a.id!==el.dataset.id);L.del[el.dataset.id]=Date.now();crTouch(L);render()}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(t){const f=crClick[t.dataset.c];if(f){f(t);return}}
+  if(e.target.closest('#sheet'))return;
+  const tx=e.target.closest('#crtext');if(!tx)return;const sel=getSelection();if(sel&&!sel.isCollapsed)return;
+  const L=cX();if(!L)return;
+  const hid=e.target.closest('mark[data-hid]');if(hid){openSheet(0,0,'',hid.dataset.hid);return}
+  let node=null,off=0;
+  if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(e.clientX,e.clientY);if(r){node=r.startContainer;off=r.startOffset}}
+  else if(document.caretPositionFromPoint){const r=document.caretPositionFromPoint(e.clientX,e.clientY);if(r){node=r.offsetNode;off=r.offset}}
+  if(!node||!tx.contains(node)||node.nodeType!==3)return;
+  const se=sentAt(tx,node,off);if(!se)return;const rg=rngAt(tx,se[0],se[1]);if(!rg)return;
+  openSheet(se[0],se[1],rg.toString())});
+document.addEventListener('selectionchange',()=>{const tx=$('#crtext'),b=$('#selbar');if(!tx||!b)return;const sel=getSelection();
+  if(!sel||sel.isCollapsed||!sel.rangeCount||!tx.contains(sel.anchorNode)||!tx.contains(sel.focusNode)){b.hidden=true;return}
+  const r=sel.getRangeAt(0);const o=offs(tx,r);const q=r.toString();if(!q.trim()){b.hidden=true;return}ui.selR={s:o[0],e:o[1],quote:q};b.hidden=ui.sheet?true:false});
+document.addEventListener('input',e=>{const t=e.target;const L=cX();if(!L)return;
+  if(t.classList.contains('ans')){L.ans=L.ans||{};L.ans[t.dataset.q]={t:t.value,u:Date.now()};crTouch(L)}
+  else if(t.classList.contains('actt')){const a=(L.acts||[]).find(x=>x.id===t.dataset.id);if(a){a.text=t.value;a.u=Date.now();crTouch(L)}}});
+/* sync */
+async function crSync(){if(!S.crDir)return 0;let changed=0;
+  const files=await listAll(`'${S.crDir}' in parents and trashed=false`,'id,name,modifiedTime');
+  const newest={};for(const f of files){if(!/\.json$/.test(f.name))continue;const id=f.name.replace(/\.json$/,'');if(!newest[id]||f.modifiedTime>newest[id].modifiedTime)newest[id]=f}
+  S.crf=S.crf||{};
+  for(const [id,f] of Object.entries(newest)){const k=S.crf[id];if(k&&k.fid===f.id&&k.mt===f.modifiedTime)continue;
+    const x=await (await g(`${API}/files/${f.id}?alt=media`)).json();S.crf[id]={fid:f.id,mt:f.modifiedTime};if(!x||!x.pid)continue;
+    if(x.gone){if(S.cr[x.pid]){delete S.cr[x.pid];if(ui.crOpen===x.pid){ui.crOpen=null}changed++}continue}
+    const L=S.cr[x.pid];
+    if(!L||L.rid!==x.rid){S.cr[x.pid]=Object.assign({},x,{dirty:false});changed++;continue}
+    if(crMergeX(L,x))changed++}
+  for(const L of crList()){if(!L.dirty)continue;const o=Object.assign({},L);delete o.dirty;
+    const r=await upload(L.pid+'.json',o,(S.crf[L.pid]||{}).fid,S.crDir);S.crf[L.pid]={fid:r.id,mt:r.modifiedTime};L.dirty=false}
+  return changed}
+
+crClick.home=el=>{ui.tab=el.dataset.t;render()};
+window.__phone={get S(){return S},crMergeX,crClick,cX,sync:()=>sync(false),render,ui};
 render();
 })();
 </script></body></html>
