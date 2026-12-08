@@ -877,7 +877,7 @@ function crView(p){
  if(tab==='acts')return `${head}<div class="crone">${actListClose(r)}</div>`;
  let side='';
  if(tab==='draft')side=`<div class="crside"><h4>Read it first</h4><p class="hint">Read the whole draft once, as a stranger would. Don’t fix anything. Then go to 1 · Macro.</p></div>`;
- if(tab==='macro')side=`<div class="crside"><div id="crsel" class="crsel">${crSelHTML(r,'macro')}</div><h4>Questions (${crAnswered(r)} of ${MACRO_N} answered)</h4>${MACRO.map((g,gi)=>`<div class="mg"><div class="mgt">${g[0]}</div>${g[1].map((q,qi)=>{const id='m.'+gi+'.'+qi;return `<div class="mq"><label>${esc(q)}</label><textarea data-bind="crans" data-qid="${id}" rows="3">${esc(r.ans[id]||'')}</textarea></div>`}).join('')}</div>`).join('')}<h4>Your comments (${r.cm.length})</h4>${cmList(r)}${actMini(r)}<div class="row" style="margin-top:10px"><button class="${r.mdone?'':'pri'}" data-act="crfin" data-w="m">${r.mdone?'✓ Round 1 finished (tap to reopen)':'Finish round 1'}</button></div></div>`;
+ if(tab==='macro')side=`<div class="crside"><div id="crsel" class="crsel">${crSelHTML(r,'macro')}</div><h4>Questions (${crAnswered(r)} of ${MACRO_N} answered)</h4>${MACRO.map((g,gi)=>`<div class="mg"><div class="mgt">${g[0]}</div>${g[1].map((q,qi)=>{const id='m.'+gi+'.'+qi;return `<div class="mq"><label>${esc(q)}</label><textarea data-bind="crans" data-qid="${id}" rows="3">${esc(r.ans[id]||'')}</textarea><div class="row">${r.acts.some(x=>x.src==='ans'&&x.ref===id)?'<span class="hint">\u2713 Actionable made</span>':`<button class="sm" data-act="ansmake" data-qid="${id}">Make an actionable</button>`}</div></div>`}).join('')}</div>`).join('')}<h4>Your comments (${r.cm.length})</h4>${cmList(r)}${actMini(r)}<div class="row" style="margin-top:10px"><button class="${r.mdone?'':'pri'}" data-act="crfin" data-w="m">${r.mdone?'✓ Round 1 finished (tap to reopen)':'Finish round 1'}</button></div></div>`;
  if(tab==='sent')side=`<div class="crside"><div id="crsel" class="crsel">${crSelHTML(r,'sent')}</div><h4>Marked passages (${r.mk.length}) <button class="sm ghost" data-act="taginfo" title="What each type of issue means">\u24d8 Types of issues</button></h4>${mkList(r)}${actMini(r)}<div class="row" style="margin-top:10px"><button class="${r.sdone?'':'pri'}" data-act="crfin" data-w="s">${r.sdone?'✓ Round 2 finished (tap to reopen)':'Finish round 2'}</button></div></div>`;
  return `${head}<div class="crgrid"><div class="page">${text}</div>${side}</div>`}
 /* ---- edit: actionables panel + feedback pop-up ---- */
@@ -1040,6 +1040,8 @@ Object.assign(ACT,{
  actmake(el){const p=crP();const r=crCur(p);const k=el.dataset.kind,src=(k==='cm'?r.cm:r.mk).find(x=>x.id===el.dataset.id);if(!src)return;
    const tx=k==='cm'?src.text:(src.tags.length?'Fix: '+src.tags.map(x=>tagBy(x).n).join(', ')+(src.note?' — '+src.note:''):(src.note||'Rework this sentence'));
    r.acts.push({id:uid(),text:tx,src:k,ref:src.id,quote:src.quote,tags:k==='mk'?src.tags.slice():[],st:'open',why:''});save();render();refreshOuts()},
+ ansmake(el){const p=crP();const r=crCur(p);const qid=el.dataset.qid;const m=qid.split('.');const q=MACRO[+m[1]][1][+m[2]];const an=(r.ans[qid]||'').trim();
+   r.acts.push({id:uid(),text:an||('Rework: '+shortQ(q,80)),src:'ans',ref:qid,quote:q,tags:[],st:'open',why:''});save();render();refreshOuts()},
  actown(){const p=crP();const r=crCur(p);const i=$('#actnew');const t=i?i.value.trim():'';if(!t){toast('Write the actionable first');return}r.acts.push({id:uid(),text:t,src:'own',ref:'',quote:'',st:'open',why:''});save();render();refreshOuts()},
  actdel(el){const p=crP();const f=findAct(p,el.dataset.aid);if(!f)return;f[0].acts=f[0].acts.filter(x=>x!==f[1]);save();render();refreshOuts()},
  actownE(){const p=crP();const r=crEditR(p);if(!r)return;const i=$('#actnewE');const t=i?i.value.trim():'';if(!t){toast('Write the actionable first');return}r.acts.push({id:uid(),text:t,src:'own',ref:'',quote:'',st:'open',why:''});save();refreshActs(p)},
@@ -1169,6 +1171,6 @@ window.__prep={get db(){return db},ui,render,connectHandle:h=>connect(h,true),sy
 render();initFolder();
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+ ${HCHARS.map(([h,cs])=>`<div class="hint" style="margin:8px 0 3px">${h}</div><div class="hgrid">${cs.map(c=>`<button data-act="hch" data-ch="${c}">${c}</button>`).join('')}</div>`).join('')}
 </body>
 </html>
