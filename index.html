@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="manifest" href="manifest.json" crossorigin="use-credentials"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#faf9f6">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#faf9f6">
 <title>Prepare — prototype</title>
 <style>
 :root{color-scheme:light;--bg:#fbfaf8;--side:#f1efeb;--panel:#fff;--ink:#26241f;--mute:#8a857b;--line:#e2ded6;--acc:#b4532a;--accbg:#f6e6dc;--sel:#e6e1d7;--ff:Georgia,'Iowan Old Style','Kohinoor Devanagari','Devanagari Sangam MN','Noto Serif Devanagari',Mangal,serif;--ok:#2f7d4f;--okbg:#e3f1e8;--tell:#2c6aa8;--tellbg:#e3edf8;--ass:#a0701a;--assbg:#f8efd9}
@@ -102,6 +102,7 @@ tr[data-act]:hover td{background:var(--sel)}
 .legend{font-size:12px;color:var(--mute)}.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 10px}.lg.piece{background:var(--acc)}.lg.prep{background:#6b8fb8}
 #scrapwin{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:90}#scrapwin .scrapbox{width:min(760px,92vw);max-width:none;max-height:84vh;overflow:auto}.scrap{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--bg)}.scrapt{font-family:var(--ff);font-size:16px;line-height:1.6;margin:8px 0}.scrapt p{margin:0 0 .7em}.scrapn{width:100%;margin:6px 0 8px}
 #answin{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:90}#answin .ansbox{width:min(1280px,98vw);max-width:none;height:96vh;display:flex;flex-direction:column;padding:16px 18px}.ansbox .anshead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}.ansbox .ansq{font-size:15px;font-weight:600;margin:2px 0 8px}.ansbox .anspage{flex:1;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-top:6px}.ansbox .anspage .page{margin:0 auto;max-width:900px;min-height:100%;border-radius:0}.ansbox .pedit{min-height:calc(96vh - 200px)}#answin .pedit p{color:inherit;line-height:inherit;margin:0 0 .8em}#scrapwin .scrapt p{color:inherit;line-height:inherit}#answin.focus{background:var(--bg)}#answin.focus .ansbox{width:100vw;height:100vh;border-radius:0;box-shadow:none;background:var(--bg)}#answin.focus .anspage{border:0;background:var(--bg)}#answin.focus .pedit{min-height:calc(100vh - 160px)}.hpop{z-index:110}textarea[readonly][data-act]{cursor:pointer;background:var(--bg)}
+#procwin{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:90}#procwin .procbox{width:min(900px,96vw);max-width:none;height:94vh;display:flex;flex-direction:column;padding:0}#procwin .prochead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}#procwin .prochead h3{margin:0}#procwin .procjump{display:flex;flex-wrap:wrap;gap:6px;padding:8px 18px;border-bottom:1px solid var(--line)}#procwin .procbody{flex:1;overflow:auto;padding:6px 26px 30px;font-family:var(--ff);font-size:17px;line-height:1.7;color:var(--ink)}#procwin .procbody p,#procwin .procbody li{color:var(--ink);line-height:1.7;margin:.5em 0}#procwin .procbody h2{font-size:20px;margin:1.4em 0 .3em;border-bottom:1px solid var(--line);padding-bottom:4px}#procwin .procbody h2 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:8px}#procwin .procnotes{width:100%;min-height:200px;font-family:var(--ff);font-size:17px;line-height:1.7;padding:14px 16px}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:100}
 .mbox{background:var(--panel);border-radius:12px;padding:20px 22px;min-width:340px;max-width:480px;box-shadow:0 12px 40px rgba(0,0,0,.3)}.mbox h3{margin:0 0 6px}.mbox p{margin:6px 0;color:var(--mute);line-height:1.45}.mbox input{width:100%;margin-top:8px}
 .tb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px;background:var(--bg);border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;position:sticky;top:0;z-index:5}
@@ -140,13 +141,26 @@ tr[data-act]:hover td{background:var(--sel)}
 .sheet h4{margin:12px 0 2px;font-size:13px;color:var(--mute)}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:7px 14px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none}
 #toast.show{opacity:.95}
+
+mark.hl{background:#ffe1a0;color:inherit;border-radius:2px;padding:0}mark.hl-cm{background:#cfe3ff}mark.hl-mk{background:#ffe1a0}.hlhide mark.hl{background:transparent}mark.flash{outline:2px solid var(--acc)}
+.crhead{font-size:13px;color:var(--mute);margin-bottom:6px}.crtabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.crtab{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:5px 12px;font-size:13px;cursor:pointer}.crtab.on{background:var(--sel);border-color:var(--acc);font-weight:600}
+.crgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:16px;align-items:start}.crside{position:sticky;top:8px;max-height:calc(100vh - 32px);overflow:auto;padding-right:4px}.crone{max-width:720px}
+.crtext{min-height:40vh;cursor:text}.crtext p{margin:0 0 .8em}.crsel{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px}.crsel textarea,.crsel input,.crit textarea,.crit input{width:100%;box-sizing:border-box;margin:6px 0}
+.crq{font-size:13px;color:#4a4740;border-left:3px solid var(--acc);padding:2px 8px;margin:4px 0;cursor:pointer;font-family:var(--ff)}.crit{border-top:1px solid var(--line);padding:8px 0}
+.crside h4,.crone h4,.fbbody h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}.mg{margin-bottom:10px}.mgt{font-weight:600;margin:10px 0 4px}.mq label{display:block;font-size:13px;margin-bottom:3px}.mq textarea{width:100%;box-sizing:border-box}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tagchip{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:4px 10px;font-size:12.5px;cursor:pointer}.tagchip.sm{font-size:11.5px;padding:2px 8px}.tagchip.on{background:var(--accbg);border-color:var(--acc);font-weight:600}
+.crrest{padding:24px;text-align:center;background:var(--bg);border:1px dashed var(--line);border-radius:10px}.crreq{font-size:13px;margin-top:8px}.crreq .ok{color:#2d6a3e}.crreq .no{color:var(--mute)}
+.act{border-top:1px solid var(--line);padding:8px 0}.act .acttop{display:flex;gap:8px;align-items:flex-start}.act.done .acttx{text-decoration:line-through;color:var(--mute)}.act.wont .acttx{color:var(--mute)}.actq{font-size:12.5px;color:#4a4740;border-left:3px solid var(--acc);padding:1px 8px;margin:4px 0 4px 24px;cursor:pointer}
+#fbwin{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:90}#fbwin .fbbox{width:min(900px,96vw);max-width:none;max-height:92vh;display:flex;flex-direction:column}#fbwin .fbbody{overflow:auto;flex:1}#fbwin .fbtext{min-height:0;max-height:38vh;overflow:auto;padding:14px 18px;border:1px solid var(--line);border-radius:8px}#fbwin .pedit p,#fbwin .pedit li,#fbwin .pedit blockquote{color:inherit}.fbans{white-space:pre-wrap;font-size:14px}
+#hlpop{position:fixed;z-index:120;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.18);width:300px;font-size:13px}
+@media(max-width:900px){.crgrid{grid-template-columns:1fr}.crside{position:static;max-height:none}}
 </style>
 </head>
 <body>
 <div id="app">
   <aside id="side">
     <div class="top">
-      <div class="brand">✒︎ Prepare<small>prototype</small></div>
+      <div class="brand">✒︎ Prepare<small>prototype</small><button class="sm ghost" data-act="procopen" style="float:right" title="Read your writing process">📖 Process</button></div>
       <div class="tabs"><button data-act="tab" data-t="seeds">Seeds</button><button data-act="tab" data-t="cards">Cards</button><button data-act="tab" data-t="pieces">Pieces</button><button data-act="tab" data-t="progress">Progress</button></div>
       <input id="filter" placeholder="Filter…">
       <div id="newbtn"></div>
@@ -221,6 +235,37 @@ const DIG=['When and where did it happen? Time of day, weather.','Who was there,
 /* ================= YOUR PROCESS (from the Writing Desk) ================= */
 const PERSONAS={lwl:['Long Winded Lady','Collecting reports from real life and committing them to language. Pure documentation.'],trevor:['Trevor','The inner lives of other people, and how outside and inside circumstances shape them. Full access to everything.'],parsai:['Parsai','The absurdities and incongruities of life. An itch that only writing something funny can sate.'],didion:['Didion','The inner life of the self, and how outside and inside circumstances shape it.'],samanth:['Samanth','A place, person, phenomenon or idea, approached journalistically. The I is absent; limited access to other people\'s inner lives.']};
 const STUCK=['Be more honest','Describe the physical in a literal sense','Look, write, look','Make it vivid with a metaphor or simile','One true sentence: write a literal truth','Create a surprise, something unexpected','Make it direct: the shortest distance to the idea','Cut out adverbs','Practise estrangement (defamiliarisation)'];
+const PROCESS_HTML=`<h2 id="pr-prep">Preparing the ground <small>Prepare, in the tool</small></h2>
+<ul>
+<li>This means I need to write down stuff on paper that will lead to some playing. What all things I need to jump into the act of sentence level composition.</li>
+<li>This also means that I have to get the physical reality of the world I am writing about</li>
+<li>This also means that I have to write the thing I will respond to during the Play phase of writing</li>
+<li>This also means that this section needs to be written as quickly as possible. I have to set a timer and then write it out. In half an hour, I have to get through all the perceptions.</li>
+<li>This also means that I also have to get the perception on the page without worrying about how it is coming together</li>
+<li>This also means that I will have to write the actions and details in the dreary or boring or sometimes interesting ways it comes out</li>
+<li>This also means that this step is the spelling out in language of what I need to look at closely</li>
+</ul>
+<p><b>Essay</b> - idea, hypothesis, image, what if scenarios</p>
+<p><b>Stories</b> - ideas, characters, time and place, emotion, plot, structure, scene, premise, what if scenarios and so on</p>
+<h2 id="pr-play">Playing <small>Play, in the tool</small></h2>
+<p>Playing - this means creating the mass of text that could be given a final shape. Some kind of organized entity should emerge from this. This is the stage where ‘writing generates more writing’ needs to be practiced. This is the generative phase of writing.</p>
+<p>The first phase is ‘what’. This phase is the reaction to the ‘what’.<br>The first phase is research. This phase is the bringing together of the story. The beginning of actually starting to document the story.</p>
+<p>Sentence and paragraph level construction needs to happen in this phase. This is the phase with the most resistance. This resistance will create better content. The churn produced by it is what is needed to write stuff that isn’t cliched.</p>
+<h2 id="pr-close">Close reading <small>Close read, in the tool</small></h2>
+<p>Close reading - Leave the work for some time after it is done. Then the part of re-looking it as an objective reader comes in. This is that phase. You need to play the role of someone who is objectively assessing the work. After this reading, you have to go back to the playing phase if things are not working.</p>
+<p>This step is to weed out whatever is not working in the piece and replace it with something that would work. A lot of it would already have been done in the playing phase because we compose sentence by sentence, paragraph by paragraph in that phase. But it is only this phase that will give the bird's eye view of the whole thing. Without the burden of composition. You just have to identify ‘what needs to be fixed’. This is the phase where you identify the problems, not think about solving them.</p>
+<h2 id="pr-rewrite">Rewriting <small>Edit, in the tool</small></h2>
+<p>Rewriting - This is when a bit needs rework. What would be the reason for a bit to need rework? There is only one reason - it is not working. Not working in what ways? It is not doing anything, or it doesn’t have the aha moment. It needs to have one or multiple of these things. This is valid in the writing phase as well —</p>
+<ul id="pr-check">
+<li>Humour - incongruity or play</li>
+<li>Insight (James Wood’s idea of ‘thisness’) - novel idea (not easy to come by), super-specific images (not easy to articulate without cliches), margins of consciousness (need to think from other people’s pov)</li>
+<li>A vivid image or sound or some other sense - metaphors and similes (not easy to articulate in a single go)</li>
+<li>Clear language (unless it is deliberately unclear. Reassess if it can be avoided) - shortest distance to arrive at it (not easy to find the precise words and sentence structure)</li>
+<li>Flow/transition/structure/facts - there should not be any holes in the structure (needs to time to go through it again and again)</li>
+<li>Something else that cannot be pinpointed - recheck the checklist. Only one in thousand bits can fit into this (impossible to define)</li>
+</ul>
+<p>Each of these steps have to be kept in mind in the playing phase as well. The checklist helps in determining if the work stands up to it.</p>
+<p>Each of these elements introduce some kind of friction. This friction results in good work. Its accumulation leads to great work.</p>`;
 const REST_DAYS=3;
 const FLOORS=[[0,'No floor'],[300,'300'],[500,'500'],[750,'750'],[1000,'1,000'],[1500,'1,500'],[2000,'2,000']];
 const FLOOR=()=>{const f=db&&db.prefs?db.prefs.floor:undefined;return(f===undefined||f===null||f==='')?500:Math.max(0,+f||0)};
@@ -231,12 +276,12 @@ const lockTail=(w,p)=>{if(isNote(p))return noteTail(w,p);const F=FLOOR();return 
 const PHASES={
  prepare:{label:'Prepare the ground',short:'Prepare',details:'Collect bits about the piece. Force yourself to remember instances related to the theme. Choose a narrator persona, a premise and a hypothesis below, then complete this phase.',outcomes:{complete:'Complete',continue:'Continue'}},
  play:{label:'Play',short:'Play',details:'Become the persona and write the copy. Writing generates more writing; let the text tell you where it wants to go. If you need new information, go back to Prepare.',outcomes:{complete:'Complete',continue:'Continue',prep:'Prep needed'}},
- close:{label:'Close read',short:'Close read',details:'After leaving the piece for a few days, come back to it as a reader. Read it as a PDF. Don\'t edit; only mark the places where it fails. If it needs more writing, send it back to Play.',outcomes:{complete:'Complete',continue:'Continue',play:'Play needed'}},
- edit:{label:'Edit',short:'Edit',details:'Make the changes you think the piece needs. Go back to Prepare or Play if the marks call for it.',outcomes:{complete:'Complete',continue:'Continue',prep:'Prep needed',play:'Play needed'}},
+ close:{label:'Close read',short:'Close read',details:'After resting, come back to the piece as a reader. Don\'t edit; only judge it and mark the places where it fails. If it needs more writing, send it back to Play.',outcomes:{complete:'Complete',continue:'Continue',play:'Play needed'}},
+ edit:{label:'Edit',short:'Edit',details:'Make the changes you think the piece needs. Go back to Prepare or Play if the marks call for it.',outcomes:{complete:'Complete',completeclose:'Complete (close read again)',continue:'Continue',prep:'Prep needed',play:'Play needed'}},
  done:{label:'Ready to publish',short:'Done',details:'Finished. Schedule it, then mark it published.',outcomes:{}}
 };
 const ORDER=['prepare','play','close','edit','done'];
-const NEXT={prepare:{complete:'play'},play:{complete:'close',prep:'prepare'},close:{complete:'edit',play:'play'},edit:{complete:'done',prep:'prepare',play:'play'}};
+const NEXT={prepare:{complete:'play'},play:{complete:'close',prep:'prepare'},close:{complete:'edit',play:'play'},edit:{complete:'done',completeclose:'close',prep:'prepare',play:'play'}};
 const P=x=>{const [y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const TODAY=()=>iso(new Date());
@@ -385,7 +430,7 @@ const pieceById=id=>db.pieces.find(p=>p.id===id);
 const activeP=()=>db.pieces.filter(p=>p.status==='active');
 const noteWork=()=>activeP().filter(p=>isNote(p)&&p.phase!=='done'&&!resting(p));
 const locked=()=>{const F=FLOOR();return F>0?activeP().find(p=>!isNote(p)&&wcount(p)<F&&p.phase!=='done'):undefined};
-const restUntil=p=>p.phase==='close'&&p.restFrom?add(p.restFrom,REST_DAYS):null;
+const restUntil=p=>p.phase==='close'&&p.restFrom&&!p.restSkip?add(p.restFrom,p.restDays!=null?p.restDays:REST_DAYS):null;
 const resting=p=>{const r=restUntil(p);return !!r&&diff(r,TODAY())>0};
 const trk={last:0};
 function logFor(area,ref,title,phase){phase=phase||'';let e=db.log.find(x=>x.date===TODAY()&&(x.area||'piece')===area&&(x.ref||x.piece)===ref&&(x.phase||'')===phase);
@@ -540,8 +585,11 @@ function cardView(c){
 
 /* ---- piece view ---- */
 function stepsHTML(p){return ORDER.map(k=>`<span class="step ${k===p.phase?'cur':ORDER.indexOf(k)<ORDER.indexOf(p.phase)?'past':''}">${PHASES[k].short}</span>`).join('<i>›</i>')}
-function outsHTML(p){const PH=PHASES[p.phase];const o=PH.outcomes?Object.entries(PH.outcomes).map(([k,v])=>`<button class="${k==='complete'?'pri':''}" data-act="outcome" data-pid="${p.id}" data-o="${k}">${v}${k==='continue'?'':' → '+PHASES[NEXT[p.phase][k]].short}</button>`).join(''):'';
-  const d=p.phase==='done'?`<button class="pri" data-act="publish" data-pid="${p.id}">Mark published</button><button data-act="backplay" data-pid="${p.id}">Send back to Play</button>`:'';return o+d}
+function outsHTML(p){const PH=PHASES[p.phase];const story=!isNote(p);
+  const dis=k=>{if(!story)return '';if(p.phase==='close'&&k==='complete'&&!crReady(p))return ' disabled title="Finish both rounds and list your actionables first"';if(p.phase==='edit'&&(k==='complete'||k==='completeclose')&&!editReady(p))return ' disabled title="Tick every actionable, or mark it Won\'t do"';return ''};
+  const o=PH.outcomes?Object.entries(PH.outcomes).filter(([k])=>k!=='completeclose'||(story&&p.phase==='edit')).map(([k,v])=>{const lab=k==='completeclose'?'Complete \u2192 Close read again (rests '+REST_NEXT+' day)':v+(k==='continue'?'':' \u2192 '+PHASES[NEXT[p.phase][k]].short);return `<button class="${k==='complete'||k==='completeclose'?'pri':''}" data-act="outcome" data-pid="${p.id}" data-o="${k}"${dis(k)}>${lab}</button>`}).join(''):'';
+  const d=p.phase==='done'?`<button class="pri" data-act="publish" data-pid="${p.id}">Mark published</button><button data-act="backplay" data-pid="${p.id}">Send back to Play</button>`:'';
+  return o+d+`<div id="crreq" style="flex-basis:100%">${crReasons(p)}</div>`}
 function stuckHTML(p){if(p.phase!=='play')return '';const mine=db.prefs.stuck||[];
   return `<details style="margin-top:10px" ${ui.stuckOpen?'open':''}><summary style="cursor:pointer;font-weight:600">When stuck</summary><ul class="stuck">${STUCK.map(x=>`<li>${esc(x)}</li>`).join('')}${mine.map((x,i)=>`<li>${esc(x)} <a class="from" data-act="stuckdel" data-i="${i}" title="Remove this point">remove</a></li>`).join('')}</ul>
   <div class="prow"><input id="stuckNew" placeholder="Add your own point…" style="flex:1 1 0;min-width:0"><button data-act="stuckadd">＋ Add</button></div>
@@ -558,30 +606,31 @@ function pieceView(p){
     const rows=gs.map((g,gi)=>g.qs.map((q,qi)=>{const id=(gi<def.groups.length?c.type:'common')+'.'+gi+'.'+qi;const as=live(c).filter(a=>a.q===id);return as.length?`<h4>${esc(q)}</h4>`+as.map(a=>{const sd=a.seed?seedById(a.seed):null;return `<div style="white-space:pre-wrap">${esc(a.text)} <span class="meta" style="display:inline">${a.ev?`<span class="ev ${a.ev}">${a.ev}</span> · `:''}${sd?esc(seedLabel(sd)):'no seed'}</span></div>`}).join(''):''}).join('')).join('');
     const ms=(c.mentions||[]).map(m=>`<div class="hint">“${esc(m.text)}” — ${m.seed&&seedById(m.seed)?esc(seedLabel(seedById(m.seed))):'no seed'}</div>`).join('');
     return `<h2>${def.icon} ${esc(c.name)} <small style="font-weight:400;color:var(--mute)">${def.label}</small></h2>${ms}${rows||'<div class="hint">No answers yet.</div>'}`}).join('')+`</div>`;
-  const PH=PHASES[p.phase],w=wcount(p),td=todayStats(p),ru=restUntil(p),rest=resting(p),ro=p.phase==='close';
+  const PH=PHASES[p.phase],w=wcount(p),td=todayStats(p),ru=restUntil(p),rest=resting(p),ro=p.phase==='close';const cr=crOn(p)&&p.phase==='close',ce=crOn(p)&&p.phase==='edit';const crv=cr?crView(p):'';
   const F=FLOOR();const lock=isNote(p)?`<b id="pwc">${w.toLocaleString()}</b> words · <span id="plock">${noteTail(w,p)}</span>`:F>0&&w<F&&p.phase!=='done'?`<b id="pwc">${w.toLocaleString()}</b> / ${F.toLocaleString()} words · <span id="plock">${lockTail(w,p)}</span>`:`<b id="pwc">${w.toLocaleString()}</b> words · <span id="plock">${lockTail(w,p)}</span>`;
   const personaOpts=`<option value="">Choose a persona…</option>`+Object.entries(PERSONAS).map(([k,v])=>`<option value="${k}" ${p.persona===k?'selected':''}>${v[0]}</option>`).join('');
   const edHtml=(p.html&&p.html.trim())?p.html:textToHtml(p.text||'');
-  const tb=writerTB(ro,`<button type="button" class="tbb" data-act="scrapcut" title="Cut the selected text out of the piece and keep it in Scraps" ${ro?'disabled':''}>✂ Move to scraps</button><button type="button" class="tbb" data-act="scrapsopen" title="Open the scraps for this piece">Scraps (${(p.scraps||[]).length})</button><button type="button" class="tbb ${ui.pFocus?'on':''}" data-act="togfocus" title="Full-screen writing: only the editor">Focus</button>`);
-  const pageHTML=`<div class="page"><div id="ptext" class="pedit" contenteditable="${ro?'false':'true'}" data-bind="piecehtml" data-ph="${ro?'Read only in the close read.':'Start writing…  English or हिन्दी'}" spellcheck="${db.prefs.spell}" style="line-height:${db.prefs.lh};padding-left:${db.prefs.mg}px;padding-right:${db.prefs.mg}px">${edHtml}</div></div>`;
-  const writer=`${tb}${pageHTML}`;
-  if(ui.pFocus)return `<div class="fx"><div class="fxbar"><span class="fxt">${esc(p.title)}</span><span class="fxinfo"><b id="pwc">${w.toLocaleString()}</b> words</span><button data-act="togfocus">Exit focus (Esc)</button></div>${tb}<div class="fxscroll">${pageHTML}</div></div>`;
+  const tb=writerTB(ro,`<button type="button" class="tbb" data-act="scrapcut" title="Cut the selected text out of the piece and keep it in Scraps" ${ro?'disabled':''}>✂ Move to scraps</button><button type="button" class="tbb" data-act="procopen" title="Read your writing process">📖 Process</button><button type="button" class="tbb" data-act="scrapsopen" title="Open the scraps for this piece">Scraps (${(p.scraps||[]).length})</button><button type="button" class="tbb ${ui.pFocus?'on':''}" data-act="togfocus" title="Full-screen writing: only the editor">Focus</button>${ce?`<span class="tsep"></span><button type="button" class="tbb" data-act="fbopen" title="Read your macro answers, sentence marks and actionables">Feedback</button><button type="button" class="tbb" data-act="hlhide">${ui.hlHide?'Show highlights':'Hide highlights'}</button><button type="button" class="tbb" data-act="hlall">Clear highlights</button>`:''}`);
+  const pageHTML=`<div class="page"><div id="ptext" class="pedit${ui.hlHide?' hlhide':''}" contenteditable="${ro?'false':'true'}" data-bind="piecehtml" data-ph="${ro?'Read only in the close read.':'Start writing…  English or हिन्दी'}" spellcheck="${db.prefs.spell}" style="line-height:${db.prefs.lh};padding-left:${db.prefs.mg}px;padding-right:${db.prefs.mg}px">${edHtml}</div></div>`;
+  const writer=cr?crv:`${tb}${pageHTML}`;
+  if(ui.pFocus&&!cr)return `<div class="fx"><div class="fxbar"><span class="fxt">${esc(p.title)}</span><span class="fxinfo"><b id="pwc">${w.toLocaleString()}</b> words</span><button data-act="togfocus">Exit focus (Esc)</button></div>${tb}<div class="fxscroll">${pageHTML}</div></div>`;
   return `<div class="wrap" style="max-width:1300px"><div class="head"><span class="badge">📄 Piece</span><input class="title" data-bind="piecetitle" value="${esc(p.title)}">${p.status==='published'?'<span class="badge">Published</span>':''}<button class="ghost" data-act="delpiece" data-id="${p.id}">Delete</button></div>
   <div class="phasebar"><span id="steps">${stepsHTML(p)}</span><span class="sp"></span><select class="sidesel" data-bind="sidepanel" title="The Brief and Material column on the right">${[['wide','Side panel: wide'],['narrow','Side panel: narrow'],['hidden','Side panel: hidden']].map(([v,l])=>`<option value="${v}" ${db.prefs.side===v?'selected':''}>${l}</option>`).join('')}</select><select class="sidesel" data-bind="floor" title="Below this many words a draft is a Note. Past it, the story is long form and sets its own length.">${FLOORS.map(([v,l])=>`<option value="${v}" ${F===v?'selected':''}>${v?'Long-form floor: '+l+' words':'No long-form floor'}</option>`).join('')}</select><span class="lockline">${lock}</span> <button type="button" data-act="swapkind" data-pid="${p.id}" title="Switch between a Note and a long-form story">${isNote(p)?'Make this a story':'Make this a Note'}</button></div>
   ${rest?`<div class="banner">Resting until ${fmtD(ru)}. Leave it alone and come back to read it with fresh eyes.</div>`:''}
   ${p.note?`<div class="banner note"><b>Note for next time:</b> ${esc(p.note)}</div>`:''}
-  <div class="two2 rp-${db.prefs.side} ${ui.pFocus?'focus':''}"><div>
+  <div class="two2 rp-${cr?'hidden':(ce&&db.prefs.side==='hidden'?'narrow':db.prefs.side)} ${ui.pFocus?'focus':''}"><div>
     <div class="sec"><h3 id="phH">${esc(PH.label)}</h3><p class="sub" id="phSub">${esc(PH.details)}</p>
      ${writer}
      <div class="counter"><span><b id="ptdw">${td.words.toLocaleString()}</b> words today in this piece · <b id="ptdm">${mins(td.secs)}</b> min</span><span class="hint" style="margin:0">Counted automatically</span></div>
      <div class="row" style="margin-top:8px"><button class="sm" data-act="draftdoc" data-id="${p.id}">Download .doc (Word, Pages)</button><button class="sm" data-act="drafttxt" data-id="${p.id}">Download .txt</button><button class="sm" data-act="draftpdf" data-id="${p.id}">Print / save as PDF</button></div>
-     ${p.phase==='close'||p.phase==='edit'?`<div class="q" style="margin-top:12px"><label>Marks: where does it fail?</label><textarea data-bind="piecemarks" placeholder="Note the places that fail. Don't fix them yet.">${esc(p.marks||'')}</textarea></div>`:''}
+     ${(p.phase==='close'||p.phase==='edit')&&!crOn(p)?`<div class="q" style="margin-top:12px"><label>Marks: where does it fail?</label><textarea data-bind="piecemarks" placeholder="Note the places that fail. Don't fix them yet.">${esc(p.marks||'')}</textarea></div>`:''}
      <div id="stuckBox">${stuckHTML(p)}</div>
     </div>
     <div class="sec"><h3>End this session</h3><p class="sub">How did it go? Your words and time are already recorded.</p>
      <div class="q"><label>Note for next time (optional)</label><textarea data-bind="piecenote">${esc(p.note||'')}</textarea></div>
      <div class="row" id="outs">${outsHTML(p)}</div></div>
   </div><div>
+    ${ce?actPanel(p):''}
     <div class="sec"><h3>Brief</h3>
      <div class="q"><label>Narrator persona</label><select data-bind="persona" style="width:100%">${personaOpts}</select>${p.persona?`<div class="hint">${esc(PERSONAS[p.persona][1])}</div>`:''}</div>
      <div class="q"><label>Premise: what will the persona chase?</label><textarea data-bind="premise">${esc(p.premise||'')}</textarea></div>
@@ -685,6 +734,8 @@ function showAns(E){ui.ansEd=E;let w=$('#answin');if(!w){w=document.createElemen
     w.addEventListener('click',e=>{if(e.target===w)ACT.ansclose()});
     w.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();if(w.classList.contains('focus'))ACT.ansfocus();else ACT.ansclose()}})}
   w.innerHTML=ansHTML(E);const ed=$('#ptext');if(ed){ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}}
+function procHTML(){return `<div class="mbox procbox"><div class="prochead"><h3>Your writing process</h3><button class="pri" data-act="procclose" title="Close (Esc)">Close</button></div><div class="procjump"><button class="sm" data-act="procjump" data-to="pr-prep">Preparing the ground</button><button class="sm" data-act="procjump" data-to="pr-play">Playing</button><button class="sm" data-act="procjump" data-to="pr-close">Close reading</button><button class="sm" data-act="procjump" data-to="pr-rewrite">Rewriting</button><button class="sm" data-act="procjump" data-to="pr-check">Checklist</button><button class="sm" data-act="procjump" data-to="pr-mine">My own notes</button></div><div class="procbody" id="procbody">${PROCESS_HTML}<h2 id="pr-mine">My own notes <small>for anything the process above does not cover</small></h2><textarea class="procnotes" data-bind="procnotes" placeholder="Write your own additions here…">${esc(db.prefs.procNotes||'')}</textarea></div></div>`}
+function showProc(){let w=$('#procwin');if(!w){w=document.createElement('div');w.id='procwin';document.body.appendChild(w);w.addEventListener('click',e=>{if(e.target===w)ACT.procclose()});w.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();ACT.procclose()}})}w.innerHTML=procHTML();w.querySelector('.procbody').scrollTop=0}
 function scrapsHTML(p){const ss=p.scraps||[],ro=p.phase==='close';
   return `<div class="mbox scrapbox"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Scraps · ${esc(p.title)}</h3><button data-act="scrapsclose">Close</button></div><p class="hint">Text you cut from this piece. Nothing here counts toward your word totals. To add more, select text in the piece and press Move to scraps.</p>`+
   (ss.length?ss.map(x=>`<div class="scrap"><div class="hint">${fmtD(x.date)} · ${PHASES[x.phase]?PHASES[x.phase].short:esc(x.phase||'')} · ${(x.words||0).toLocaleString()} words</div><div class="scrapt">${cleanHTML(x.html||'')}</div><input class="scrapn" data-bind="scrapnote" data-sid="${x.id}" value="${esc(x.note||'')}" placeholder="Why did you cut this? (optional)"><div class="row"><button data-act="scrapput" data-sid="${x.id}" ${ro?'disabled title="Read only in the close read"':''}>Put back in the piece</button><button data-act="scrapcopy" data-sid="${x.id}">Copy</button><button class="ghost" data-act="scrapdel" data-sid="${x.id}">Delete</button></div></div>`).join(''):'<div class="empty">No scraps yet.</div>')+`</div>`}
@@ -695,6 +746,136 @@ function showScraps(){const p=ui.sel&&pieceById(ui.sel.id);if(!p)return;let w=$(
   w.innerHTML=scrapsHTML(p)}
 function closeScraps(){const w=$('#scrapwin');if(w)w.remove();restoreSel()}
 function updateScrapBtn(p){const b=document.querySelector('[data-act=scrapsopen]');if(b)b.textContent='Scraps ('+(p.scraps||[]).length+')'}
+/* ===== Close read (stories only) ===== */
+const REST_FIRST=3,REST_NEXT=1;
+const MACRO=[
+ ['Narration',['Define the narrative voice and describe what it is interested in.','How strong is the POV of the narrative voice as compared to the POV of characters? Should it be the way it is?']],
+ ['Situation',['What is the situation/deviation the characters are responding to? Is the situation clear or ambiguous?','Is the situation high-stakes enough for the characters? If yes, why?']],
+ ['Characters',['How well do we know the physical features of the characters? Do we need to know it? If not, why?','How well do we know the background of the characters? Do we need to know it? If not, why?','How specific/peculiar is the physical/emotional behaviour of the characters in the given situation?']],
+ ['Place',['How well do we know the place/surrounding where the story is happening? Do we need to know it? If not, why?']],
+ ['Order of revelation',['Is the order of revelation maintaining the tension-resolution cycle? Or what-so what cycle?']]];
+const MACRO_N=MACRO.reduce((a,g)=>a+g[1].length,0);
+const TAGS=[
+ {k:'sound',n:'Rhythm and sound',d:'The sentence doesn’t sound good when read aloud. It may be clunky, hard to say, or have clashing or repeated sounds that you notice by accident.',q:'Does my tongue trip when I read it out loud?'},
+ {k:'pad',n:'Padding',d:'Words that take up space but add no meaning. Cutting them leaves the meaning exactly the same.',q:'If I delete this word or phrase, do I lose anything?'},
+ {k:'adv',n:'Adverbs and adjectives',d:'A describing word is doing a job the main word should do. It props up a weak noun or verb, repeats what that word already says, or just adds emphasis. A describing word is fine when it makes the thing more specific or vivid.',q:'Would a stronger noun or verb make this word unnecessary?'},
+ {k:'cliche',n:'Cliché or showy',d:'The phrase is one you’ve read many times, or the word is fancy for its own sake. A swapped-in synonym also belongs here, if you only used it to avoid repeating a word. The writing draws attention to itself instead of to what it says.',q:'Did I choose this because it’s true, or because it sounds like writing?'},
+ {k:'vague',n:'Vague',d:'The reader can’t picture or feel anything. The sentence stays abstract and general, or uses a long, heavy word where a short, plain one would do.',q:'What exactly would someone see, hear or feel here?'},
+ {k:'bverb',n:'Buried verb',d:'The real action is hidden inside a noun, so the sentence needs extra words to carry it. A stack of nouns joined together has the same effect, because the reader has to untangle it.',q:'What is actually happening here, and can I say it with a verb?'},
+ {k:'wverb',n:'Weak verb',d:'The verb has little energy. It may only link things, as with “is” or “was”. It may be a passive that hides who did the action. It may be piled up with “might” or “could”, or be a loose “-ing” word where it’s unclear who is doing what.',q:'Who does what here, and is the verb doing real work?'},
+ {k:'stuff',n:'Overstuffed',d:'Too much is packed into one sentence. By the end, you or the reader forget how it started. Clauses sit inside other clauses, and the main point arrives late.',q:'Can I hold the whole sentence in my head at once?'},
+ {k:'ambig',n:'Ambiguous',d:'The sentence can mean more than one thing. A word like “she”, “it” or “this” may point at nothing clear, or a phrase may be attached to the wrong part of the sentence.',q:'Could a reader take this a different way from what I meant?'}];
+const tagBy=k=>TAGS.find(t=>t.k===k);
+const stripHL=h=>(h||'').replace(/<\/?mark\b[^>]*>/gi,'');
+const crOn=p=>!!p&&!isNote(p)&&(p.phase==='close'||p.phase==='edit');
+const crRounds=p=>{p.cr=p.cr||{rounds:[]};return p.cr.rounds};
+const crCur=p=>{const r=crRounds(p);return r[r.length-1]||null};
+const crP=()=>ui.sel&&ui.sel.k==='pieces'?pieceById(ui.sel.id):null;
+function crNew(p){const rs=crRounds(p);const r={id:uid(),n:rs.length+1,html:stripHL(p.html||textToHtml(p.text||'')),date:TODAY(),ans:{},cm:[],mk:[],acts:[],mdone:false,sdone:false,state:'open'};rs.push(r);return r}
+function crEnsure(p){const c=crCur(p);return(c&&c.state==='open')?c:crNew(p)}
+const crEditR=p=>crRounds(p).find(r=>r.state==='edit')||null;
+function crEnter(p){const had=crRounds(p).length>=1;p.restDays=had?REST_NEXT:REST_FIRST;p.restSkip=false;p.html=stripHL(p.html);crNew(p)}
+function crAnswered(r){return MACRO.reduce((a,g,gi)=>a+g[1].filter((q,qi)=>(r.ans['m.'+gi+'.'+qi]||'').trim()).length,0)}
+function crReady(p){if(!crOn(p)||p.phase!=='close')return true;const r=crEnsure(p);return r.mdone&&r.sdone&&r.acts.length>0&&r.acts.every(a=>(a.text||'').trim())}
+function editReady(p){const r=crEditR(p);return !r||r.acts.every(a=>a.st==='done'||a.st==='wont')}
+function crReasons(p){if(!crOn(p))return '';
+ if(p.phase==='close'){const r=crEnsure(p);const it=[[r.mdone,'Round 1 (macro) finished'],[r.sdone,'Round 2 (sentences) finished'],[r.acts.length>0&&r.acts.every(a=>(a.text||'').trim()),'At least one actionable listed']];
+  return `<div class="crreq">To complete the close read:${it.map(x=>`<div class="${x[0]?'ok':'no'}">${x[0]?'✓':'○'} ${x[1]}</div>`).join('')}</div>`}
+ const r=crEditR(p);if(!r)return '';const open=r.acts.filter(a=>a.st!=='done'&&a.st!=='wont').length;
+ return `<div class="crreq"><div class="${open?'no':'ok'}">${open?'○ '+open+' actionable'+(open===1?'':'s')+' still open. Tick it, or mark it Won’t do with a reason.':'✓ Every actionable is done or marked Won’t do'}</div></div>`}
+function findAct(p,id){for(const r of crRounds(p)){const a=r.acts.find(x=>x.id===id);if(a)return[r,a]}return null}
+/* offsets in a read-only text, counted over text nodes only (marks never change them) */
+function tnodes(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const a=[];let n,o=0;while((n=w.nextNode())){a.push({n,s:o,e:o+n.nodeValue.length});o+=n.nodeValue.length}return a}
+function offs(root,r){const a=document.createRange();a.selectNodeContents(root);a.setEnd(r.startContainer,r.startOffset);const s=a.toString().length;return[s,s+r.toString().length]}
+function rngAt(root,s,e){const t=tnodes(root);if(!t.length)return null;const r=document.createRange();
+ const a=t.find(x=>s<x.e)||t[t.length-1];r.setStart(a.n,Math.max(0,Math.min(a.n.nodeValue.length,s-a.s)));
+ const b=t.find(x=>e<=x.e&&e>x.s)||t[t.length-1];r.setEnd(b.n,Math.max(0,Math.min(b.n.nodeValue.length,e-b.s)));return r}
+function wrapRange(root,s,e,attrs){const t=tnodes(root);for(const x of t){const a=Math.max(s,x.s),b=Math.min(e,x.e);if(a>=b)continue;let n=x.n;const lo=a-x.s,hi=b-x.s;
+  if(hi<n.nodeValue.length)n.splitText(hi);if(lo>0)n=n.splitText(lo);
+  const m=document.createElement('mark');for(const k in attrs)m.setAttribute(k,attrs[k]);n.parentNode.insertBefore(m,n);m.appendChild(n)}}
+function sentAt(root,node,off){const pr=document.createRange();pr.setStart(node,off);pr.collapse(true);const pos=offs(root,pr)[0];
+ let blk=node.nodeType===3?node.parentNode:node;while(blk&&blk.parentNode!==root)blk=blk.parentNode;if(!blk)return null;
+ const br=document.createRange();br.selectNodeContents(blk);const bs=offs(root,br)[0];const txt=blk.textContent;
+ const re=/[^.!?।\n]+(?:[.!?।]+["'”’)\]]*)?|[.!?।]+["'”’)\]]*/g;let m;
+ while((m=re.exec(txt))){const a=bs+m.index,b=a+m[0].length;if(pos>=a&&pos<=b){const lead=m[0].match(/^\s*/)[0].length,trail=m[0].match(/\s*$/)[0].length;const s=a+lead,e=b-trail;return e>s?[s,e]:null}}
+ return null}
+function bakeHL(r){const d=document.createElement('div');d.innerHTML=r.html;const it=[];
+ r.cm.forEach(c=>it.push([c.s,c.e,'hl hl-cm',c.id]));r.mk.forEach(c=>it.push([c.s,c.e,'hl hl-mk',c.id]));
+ it.sort((a,b)=>a[0]-b[0]);it.forEach(i=>wrapRange(d,i[0],i[1],{class:i[2],'data-hid':i[3]}));return d.innerHTML}
+function unwrapHL(root,id){root.querySelectorAll(id?'mark[data-hid="'+id+'"]':'mark[data-hid]').forEach(m=>{const par=m.parentNode;while(m.firstChild)par.insertBefore(m.firstChild,m);par.removeChild(m)});root.normalize()}
+function crPaintNode(el,r,kind){if(!el||!r)return;el.innerHTML=r.html;const it=[];
+ if(kind==='cm'||kind==='all')r.cm.forEach(c=>it.push([c.s,c.e,'hl hl-cm',c.id]));
+ if(kind==='mk'||kind==='all')r.mk.forEach(c=>it.push([c.s,c.e,'hl hl-mk',c.id]));
+ it.sort((a,b)=>a[0]-b[0]);it.forEach(i=>wrapRange(el,i[0],i[1],{class:i[2],'data-hid':i[3]}))}
+function crPaint(){const p=ui.sel&&ui.sel.k==='pieces'?pieceById(ui.sel.id):null;
+ const el=$('#crtext');if(el&&p){const r=crRounds(p).find(x=>x.id===el.dataset.rid);crPaintNode(el,r,el.dataset.kind)}
+ const f=$('#fbtext');if(f&&p){const r=crRounds(p).find(x=>x.id===f.dataset.rid);crPaintNode(f,r,f.dataset.kind)}}
+const shortQ=(q,n)=>{q=(q||'').replace(/\s+/g,' ').trim();n=n||90;return q.length>n?q.slice(0,n-1)+'…':q};
+/* ---- close read workspace ---- */
+function crSelHTML(r,tab){const s=ui.crSel;
+ if(!s)return `<div class="hint">${tab==='macro'?'Select a passage in the draft (or click a sentence) to comment on it.':'Click a sentence, or select a passage, to mark what is not working.'}</div>`;
+ const q=`<div class="crq">“${esc(shortQ(s.quote,160))}”</div>`;
+ if(tab==='macro')return `${q}<textarea id="crcm" rows="3" placeholder="Your comment on this passage"></textarea><div class="row"><button class="pri" data-act="cmadd">Add comment</button><button data-act="crsel0">Cancel</button></div>`;
+ const on=ui.crTags||[];
+ return `${q}<div class="tagrow">${TAGS.map(t=>`<span class="tagchip ${on.includes(t.k)?'on':''}" data-act="crtag" data-k="${t.k}">${t.n}</span>`).join('')}</div><div id="crtaghint" class="hint">Tap a reason to see what it means.</div><input id="crnote" placeholder="Optional note about this passage"><div class="row"><button class="pri" data-act="mkadd">Mark it</button><button data-act="crsel0">Cancel</button></div>`}
+function cmList(r){return r.cm.length?r.cm.map(c=>`<div class="crit"><div class="crq" data-act="crshow" data-id="${c.id}">“${esc(shortQ(c.quote))}”</div><textarea data-bind="cmtext" data-id="${c.id}" rows="2">${esc(c.text)}</textarea><div class="row"><button class="sm ghost" data-act="cmdel" data-id="${c.id}">Delete</button></div></div>`).join(''):'<div class="hint">None yet.</div>'}
+function mkList(r){return r.mk.length?r.mk.map(c=>`<div class="crit"><div class="crq" data-act="crshow" data-id="${c.id}">“${esc(shortQ(c.quote))}”</div><div class="tagrow">${TAGS.map(t=>`<span class="tagchip sm ${c.tags.includes(t.k)?'on':''}" data-act="mktag" data-id="${c.id}" data-k="${t.k}">${t.n}</span>`).join('')}</div><input data-bind="mknote" data-id="${c.id}" value="${esc(c.note||'')}" placeholder="Note (optional)"><div class="row"><button class="sm ghost" data-act="mkdel" data-id="${c.id}">Delete</button></div></div>`).join(''):'<div class="hint">None yet.</div>'}
+function actListClose(r){
+ const lacking=[...r.cm.filter(c=>!r.acts.some(a=>a.src==='cm'&&a.ref===c.id)).map(c=>['cm',c,'Comment: '+shortQ(c.text,70)]),...r.mk.filter(c=>!r.acts.some(a=>a.src==='mk'&&a.ref===c.id)).map(c=>['mk',c,c.tags.map(k=>tagBy(k).n).join(', ')])];
+ const src=lacking.length?`<h4>Not turned into actionables yet (${lacking.length})</h4>`+lacking.map(([k,c,l])=>`<div class="crit"><div class="crq">“${esc(shortQ(c.quote))}”</div><div class="hint">${esc(l)}</div><div class="row"><button class="sm" data-act="actmake" data-kind="${k}" data-id="${c.id}">Make an actionable</button></div></div>`).join(''):'';
+ const list=r.acts.length?r.acts.map(a=>`<div class="crit"><input data-bind="acttext" data-aid="${a.id}" value="${esc(a.text)}" placeholder="What will you do?">${a.quote?`<div class="crq">From: “${esc(shortQ(a.quote))}”</div>`:'<div class="hint">Your own</div>'}<div class="row"><button class="sm ghost" data-act="actdel" data-aid="${a.id}">Delete</button></div></div>`).join(''):'<div class="hint">No actionables yet. Make some from your comments and marks, or write your own.</div>';
+ return `<h4>Your actionables (${r.acts.length})</h4>${list}<div class="row" style="margin-top:8px"><input id="actnew" placeholder="Write an actionable" style="flex:1"><button data-act="actown">Add</button></div>${src}`}
+function crView(p){
+ const r=crEnsure(p);const ru=restUntil(p);
+ if(resting(p))return `<div class="crrest"><h4>Resting</h4><p>Draft ${r.n} is frozen. Come back on <b>${fmtD(ru)}</b> and read it with fresh eyes.</p><button data-act="crskip" data-pid="${p.id}">Start the close read early</button></div>`;
+ if(ui.crFor!==r.id){ui.crFor=r.id;ui.crTab='draft';ui.crSel=null;ui.crTags=[]}
+ const tab=ui.crTab||'draft';
+ const tabs=[['draft','Draft'],['macro','1 · Macro'+(r.mdone?' ✓':'')],['sent','2 · Sentences'+(r.sdone?' ✓':'')],['acts','3 · Actionables ('+r.acts.length+')']].map(([k,l])=>`<button class="crtab ${tab===k?'on':''}" data-act="crtab" data-t="${k}">${l}</button>`).join('');
+ const head=`<div class="crhead"><b>Draft ${r.n}</b> · frozen ${fmtD(r.date)} · you can read, select and comment, but not edit</div><div class="crtabs">${tabs}</div>`;
+ const kind=tab==='macro'?'cm':tab==='sent'?'mk':'none';
+ const text=`<div class="pedit crtext" id="crtext" contenteditable="false" data-rid="${r.id}" data-kind="${kind}" style="line-height:${db.prefs.lh}">${r.html}</div>`;
+ if(tab==='acts')return `${head}<div class="crone">${actListClose(r)}</div>`;
+ let side='';
+ if(tab==='draft')side=`<div class="crside"><h4>Read it first</h4><p class="hint">Read the whole draft once, as a stranger would. Don’t fix anything. Then go to 1 · Macro.</p></div>`;
+ if(tab==='macro')side=`<div class="crside"><div id="crsel" class="crsel">${crSelHTML(r,'macro')}</div><h4>Questions (${crAnswered(r)} of ${MACRO_N} answered)</h4>${MACRO.map((g,gi)=>`<div class="mg"><div class="mgt">${g[0]}</div>${g[1].map((q,qi)=>{const id='m.'+gi+'.'+qi;return `<div class="mq"><label>${esc(q)}</label><textarea data-bind="crans" data-qid="${id}" rows="3">${esc(r.ans[id]||'')}</textarea></div>`}).join('')}</div>`).join('')}<h4>Your comments (${r.cm.length})</h4>${cmList(r)}<div class="row" style="margin-top:10px"><button class="${r.mdone?'':'pri'}" data-act="crfin" data-w="m">${r.mdone?'✓ Round 1 finished (tap to reopen)':'Finish round 1'}</button></div></div>`;
+ if(tab==='sent')side=`<div class="crside"><div id="crsel" class="crsel">${crSelHTML(r,'sent')}</div><h4>Marked passages (${r.mk.length})</h4>${mkList(r)}<div class="row" style="margin-top:10px"><button class="${r.sdone?'':'pri'}" data-act="crfin" data-w="s">${r.sdone?'✓ Round 2 finished (tap to reopen)':'Finish round 2'}</button></div></div>`;
+ return `${head}<div class="crgrid"><div class="page">${text}</div>${side}</div>`}
+/* ---- edit: actionables panel + feedback pop-up ---- */
+function actItem(a,edit){const done=a.st==='done',wont=a.st==='wont';
+ return `<div class="act ${a.st||'open'}"><div class="acttop"><input type="checkbox" ${done?'checked':''} ${edit?'':'disabled'} data-act="actdone" data-aid="${a.id}"><span class="acttx">${esc(a.text)}</span></div>${a.quote?`<div class="actq" data-act="actjump" data-aid="${a.id}" title="Show it in the text">“${esc(shortQ(a.quote,70))}”</div>`:''}${wont?`<div class="hint">Won’t do: ${esc(a.why||'')}</div>`:''}${edit?`<div class="row">${(wont||done)?`<button class="sm" data-act="actreopen" data-aid="${a.id}">Reopen</button>`:`<button class="sm" data-act="actwont" data-aid="${a.id}">Won’t do</button>`}</div>`:''}</div>`}
+function actInner(p){const r=crEditR(p);if(!r)return '<div class="hint">No close read behind this edit, so there are no actionables.</div>';const open=r.acts.filter(a=>a.st!=='done'&&a.st!=='wont').length;
+ return `<div class="hint">${open} of ${r.acts.length} open. Click a quote to find it in your text.</div>${r.acts.map(a=>actItem(a,true)).join('')}<div class="row" style="margin-top:8px"><input id="actnewE" placeholder="Add another actionable" style="flex:1"><button data-act="actownE">Add</button></div>`}
+function actPanel(p){return `<div class="sec"><h3>Actionables</h3><div id="actbox">${actInner(p)}</div></div>`}
+function refreshActs(p){const b=$('#actbox');if(b)b.innerHTML=actInner(p);const o=$('#outs');if(o)o.innerHTML=outsHTML(p);const f=$('#fbbody');if(f&&ui.fbTab==='acts')f.innerHTML=fbBody(p)}
+function fbBody(p){const rs=crRounds(p);const r=rs.find(x=>x.id===ui.fbR)||rs[rs.length-1];if(!r)return '';const tab=ui.fbTab||'macro';
+ if(tab==='draft')return `<div class="pedit fbtext" id="fbtext" contenteditable="false" data-rid="${r.id}" data-kind="none"></div>`;
+ if(tab==='macro')return `<div class="pedit fbtext" id="fbtext" contenteditable="false" data-rid="${r.id}" data-kind="cm"></div><h4>Answers</h4>${MACRO.map((g,gi)=>g[1].map((q,qi)=>{const a=(r.ans['m.'+gi+'.'+qi]||'').trim();return a?`<div class="mq"><label>${esc(q)}</label><div class="fbans">${esc(a)}</div></div>`:''}).join('')).join('')||'<div class="hint">No answers.</div>'}<h4>Comments</h4>${r.cm.map(c=>`<div class="crit"><div class="crq">“${esc(shortQ(c.quote))}”</div><div>${esc(c.text)}</div></div>`).join('')||'<div class="hint">No comments.</div>'}`;
+ if(tab==='sent')return `<div class="pedit fbtext" id="fbtext" contenteditable="false" data-rid="${r.id}" data-kind="mk"></div><h4>Marked passages</h4>${r.mk.map(c=>`<div class="crit"><div class="crq">“${esc(shortQ(c.quote))}”</div><div class="tagrow">${c.tags.map(k=>`<span class="tagchip sm on" title="${esc(tagBy(k).q)}">${tagBy(k).n}</span>`).join('')}</div>${c.note?`<div class="hint">${esc(c.note)}</div>`:''}</div>`).join('')||'<div class="hint">No marks.</div>'}`;
+ return r.acts.map(a=>actItem(a,r.state==='edit')).join('')||'<div class="hint">No actionables.</div>'}
+function fbHTML(p){const rs=crRounds(p);if(!rs.length)return `<div class="mbox fbbox"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Feedback</h3><button data-act="fbclose">Close</button></div><p class="hint">No close read has been done on this piece yet.</p></div>`;
+ const r=rs.find(x=>x.id===ui.fbR)||rs[rs.length-1];const tab=ui.fbTab||'macro';
+ const tabs=[['draft','Draft'],['macro','Macro'],['sent','Sentences'],['acts','Actionables']].map(([k,l])=>`<button class="crtab ${tab===k?'on':''}" data-act="fbtab" data-t="${k}">${l}</button>`).join('');
+ const rb=rs.length>1?`<div class="crtabs">${rs.map(x=>`<button class="crtab ${x.id===r.id?'on':''}" data-act="fbr" data-id="${x.id}">Draft ${x.n}</button>`).join('')}</div>`:'';
+ return `<div class="mbox fbbox"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Feedback · ${esc(p.title)} · Draft ${r.n}</h3><button data-act="fbclose">Close</button></div><p class="hint">Read only, so you can look while you rewrite. Actionables can be ticked here.</p>${rb}<div class="crtabs">${tabs}</div><div id="fbbody" class="fbbody">${fbBody(p)}</div></div>`}
+function showFb(){const p=crP();if(!p)return;let w=$('#fbwin');if(!w){w=document.createElement('div');w.id='fbwin';document.body.appendChild(w);w.addEventListener('click',e=>{if(e.target===w)ACT.fbclose()});w.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();ACT.fbclose()}})}w.innerHTML=fbHTML(p);crPaint()}
+function hlInfo(p,id){for(const r of crRounds(p)){const c=r.cm.find(x=>x.id===id);if(c)return{kind:'cm',c};const m=r.mk.find(x=>x.id===id);if(m)return{kind:'mk',c:m}}return null}
+function crSelPanel(){const el=$('#crsel');const p=crP();if(!el||!p)return;const r=crCur(p);el.innerHTML=crSelHTML(r,ui.crTab)}
+function crSelUpdate(e){const el=$('#crtext');if(!el||!el.contains(e.target))return;if(ui.crTab!=='macro'&&ui.crTab!=='sent')return;
+ const sel=getSelection();if(!sel.rangeCount)return;const rg=sel.getRangeAt(0);if(!el.contains(rg.startContainer)||!el.contains(rg.endContainer))return;
+ if(rg.collapsed){const se=sentAt(el,rg.startContainer,rg.startOffset);if(!se)return;const nr=rngAt(el,se[0],se[1]);if(!nr)return;sel.removeAllRanges();sel.addRange(nr);ui.crSel={s:se[0],e:se[1],quote:nr.toString()}}
+ else{let[s,e2]=offs(el,rg);const q=rg.toString();const lead=q.length-q.trimStart().length;const t=q.trim();if(!t){return}s+=lead;e2=s+t.length;ui.crSel={s,e:e2,quote:t}}
+ crSelPanel()}
+['mouseup','keyup'].forEach(ev=>document.addEventListener(ev,crSelUpdate));
+document.addEventListener('click',e=>{const old=$('#hlpop');if(old&&!e.target.closest('#hlpop'))old.remove();
+ const m=e.target.closest&&e.target.closest('#ptext mark[data-hid]');if(!m)return;const p=crP();if(!p)return;const info=hlInfo(p,m.dataset.hid);if(!info)return;
+ const d=document.createElement('div');d.id='hlpop';
+ d.innerHTML=info.kind==='cm'?`<div class="hint">Your comment</div><div>${esc(info.c.text)}</div>`:`<div class="hint">Marked as</div>${info.c.tags.map(k=>`<div><b>${tagBy(k).n}</b><div class="hint">${esc(tagBy(k).q)}</div></div>`).join('')}${info.c.note?`<div class="hint">${esc(info.c.note)}</div>`:''}`;
+ d.innerHTML+=`<div class="row" style="margin-top:8px"><button class="sm" data-act="hlclear" data-hid="${m.dataset.hid}">Clear this highlight</button></div>`;
+ document.body.appendChild(d);const x=Math.min(e.clientX,innerWidth-320),y=Math.min(e.clientY+14,innerHeight-200);d.style.left=Math.max(8,x)+'px';d.style.top=Math.max(8,y)+'px'});
+function crLeave(p,from,k){
+ if(from==='close'){const r=crCur(p);if(r&&r.state==='open'){if(k==='complete'){r.state='edit';r.editDate=TODAY();p.html=bakeHL(r);p.text=htmlToText(p.html)}else r.state='back'}}
+ else if(from==='edit'){const r=crEditR(p);if(r){r.state=(k==='complete'||k==='completeclose')?'final':'back';r.endDate=TODAY()}p.html=stripHL(p.html);p.text=htmlToText(p.html)}}
+
 const ACT={
  tab(el){ui.tab=el.dataset.t;ui.sel=null;ui.pFocus=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});render()},
  open(el){ui.pFocus=false;ui.pieceBack=null;ui.tab=el.dataset.k;ui.sel={k:el.dataset.k,id:el.dataset.id};ui.from=el.dataset.k==='seeds'?el.dataset.id:null;ui.adding=null;ui.excerpt='';ui.newCard=false;render()},
@@ -704,13 +885,22 @@ const ACT={
  swapkind(el){const p=pieceById(el.dataset.pid);if(!p)return;p.kind=isNote(p)?'story':'note';save();render()},
  async newpiece(el){const kind=el&&el.dataset&&el.dataset.kind==='note'?'note':'story';const L=kind==='story'?locked():null;if(L&&!(await ask({title:'Start another story?',message:'You are still on “'+L.title+'” ('+wcount(L).toLocaleString()+' of '+FLOOR().toLocaleString()+' words, the long-form floor). Notes can run alongside it.',ok:'Start another'})))return;const t=await ask({title:kind==='note'?'Name this Note':'Name this story',input:true,ok:'Create',placeholder:'Working title'});if(!t)return;const p={id:uid(),kind,title:t.trim(),seeds:[],cards:[],text:'',html:'',phase:'prepare',status:'active',phaseSince:TODAY(),marks:'',note:'',persona:'',premise:'',hyp:''};db.pieces.unshift(p);save();ui.tab='pieces';ui.sel={k:'pieces',id:p.id};render();const t2=$('#ptext');if(t2)t2.focus()},
  daymove(el){const cur=ui.day||defaultDay();let n=el.dataset.d==='y'?defaultDay():add(cur,+el.dataset.d);if(diff(n,TODAY())>0)n=TODAY();ui.day=n;render()},
- outcome(el){const p=pieceById(el.dataset.pid),k=el.dataset.o;const e=getLog(p);e.outcome=k;e.note=p.note||'';let nx=p.phase;if(k!=='continue'&&NEXT[p.phase]&&NEXT[p.phase][k])nx=NEXT[p.phase][k];const moved=nx!==p.phase;p.phase=nx;if(moved){p.phaseSince=TODAY();if(nx==='close')p.restFrom=TODAY()}save();render();toast(moved?'Moved to: '+PHASES[nx].label:'Session saved. Continue next time.')},
+ outcome(el){const p=pieceById(el.dataset.pid),k=el.dataset.o;const story=!isNote(p);
+  if(story&&p.phase==='close'&&k==='complete'&&!crReady(p)){toast('Finish both rounds and list your actionables first');return}
+  if(story&&p.phase==='edit'&&(k==='complete'||k==='completeclose')&&!editReady(p)){toast('Tick every actionable, or mark it Won\u2019t do, first');return}
+  const from=p.phase;const e=getLog(p);e.outcome=k;e.note=p.note||'';let nx=p.phase;if(k!=='continue'&&NEXT[p.phase]&&NEXT[p.phase][k])nx=NEXT[p.phase][k];const moved=nx!==p.phase;
+  if(story&&moved)crLeave(p,from,k);
+  p.phase=nx;if(moved){ui.pFocus=false;p.phaseSince=TODAY();if(nx==='close'){p.restFrom=TODAY();if(story)crEnter(p)}}
+  save();render();toast(moved?'Moved to: '+PHASES[nx].label:'Session saved. Continue next time.')},
  publish(el){const p=pieceById(el.dataset.pid);p.status='published';save();render();toast('Marked published')},
  backplay(el){const p=pieceById(el.dataset.pid);p.phase='play';p.phaseSince=TODAY();save();render()},
  ansopen(el){if(el.dataset.new){const q=el.closest('.q');if(!q)return;showAns({cid:q.dataset.cid,qid:q.dataset.qid,aid:null});return}
    let C=null,A=null;for(const c of db.cards)for(const a of c.answers)if(a.id===el.dataset.aid){C=c;A=a}if(!A)return;showAns({cid:C.id,qid:A.q,aid:A.id})},
  ansfocus(){const w=$('#answin');if(!w)return;const on=w.classList.toggle('focus');try{if(on){if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}const b=w.querySelector('[data-act=ansfocus]');if(b)b.textContent=on?'Exit focus':'Focus';restoreSel()},
  ansclose(){const w=$('#answin');if(w&&w.classList.contains('focus')&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(w)w.remove();ui.ansEd=null;render()},
+ procopen(){showProc()},
+ procclose(){const w=$('#procwin');if(w)w.remove();restoreSel()},
+ procjump(el){const t=document.getElementById(el.dataset.to),b=$('#procbody');if(t&&b)b.scrollTo({top:t.offsetTop-b.offsetTop-8,behavior:'smooth'})},
  scrapcut(){const ed=$('#ptext'),p=ed&&ui.sel&&pieceById(ui.sel.id);if(!p||ed.contentEditable==='false')return;const sel=getSelection();let r=null;
    if(sel.rangeCount&&!sel.isCollapsed&&ed.contains(sel.anchorNode)&&ed.contains(sel.focusNode))r=sel.getRangeAt(0);else if(savedRange&&!savedRange.collapsed&&ed.contains(savedRange.commonAncestorContainer))r=savedRange;
    if(!r){toast('Select the text you want to cut first');return}
@@ -745,9 +935,9 @@ const ACT={
    else{t.focus();const a=t.selectionStart,b=t.selectionEnd;t.setRangeText(ch,a,b,'end');t.dispatchEvent(new Event('input',{bubbles:true}))}},
  togspell(){db.prefs.spell=!db.prefs.spell;save();const ed=$('#ptext');if(ed)ed.spellcheck=db.prefs.spell;document.querySelector('[data-act=togspell]').classList.toggle('on',db.prefs.spell)},
  togfocus(){ui.pFocus=!ui.pFocus;try{if(ui.pFocus){if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}render();const ed=$('#ptext');if(ed&&ed.contentEditable==='true'){ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}},
- draftdoc(el){const p=pieceById(el.dataset.id);const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(p.title)+'</title><style>body{font-family:'+fontStack().replace(/"/g,"'")+';font-size:12pt;line-height:1.5}h1,h2,h3{font-weight:bold}blockquote{margin-left:24px;color:#555}</style></head><body><h1>'+esc(p.title)+'</h1>'+(p.html||textToHtml(p.text))+'</body></html>';dl((p.title||'piece').replace(/[^\w\- \u0900-\u097F]+/g,'')+'.doc','application/msword',html)},
+ draftdoc(el){const p=pieceById(el.dataset.id);const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(p.title)+'</title><style>body{font-family:'+fontStack().replace(/"/g,"'")+';font-size:12pt;line-height:1.5}h1,h2,h3{font-weight:bold}blockquote{margin-left:24px;color:#555}</style></head><body><h1>'+esc(p.title)+'</h1>'+stripHL(p.html||textToHtml(p.text))+'</body></html>';dl((p.title||'piece').replace(/[^\w\- \u0900-\u097F]+/g,'')+'.doc','application/msword',html)},
  drafttxt(el){const p=pieceById(el.dataset.id);dl((p.title||'piece').replace(/[^\w\- \u0900-\u097F]+/g,'')+'.txt','text/plain',p.title+'\n\n'+(p.text||'')+'\n')},
- draftpdf(el){const p=pieceById(el.dataset.id);$('#printArea').innerHTML='<h1>'+esc(p.title)+'</h1>'+(p.html||textToHtml(p.text));setTimeout(()=>window.print(),60)},
+ draftpdf(el){const p=pieceById(el.dataset.id);$('#printArea').innerHTML='<h1>'+esc(p.title)+'</h1>'+stripHL(p.html||textToHtml(p.text));setTimeout(()=>window.print(),60)},
  decon(el){const s=seedById(el.dataset.id),t=$('#dType').value,n=$('#dName').value.trim();if(!t){toast('Choose a card type first');return}if(!n){toast('Name the card first');return}
    let c=findCard(t,n),isNew=false;if(c){toast('Added to existing card “'+c.name+'”')}else{c={id:uid(),type:t,name:n,aliases:[],answers:[],mentions:[]};db.cards.push(c);isNew=true;evt('card_new',c.id,c.name);toast('New card created')}
    c.mentions=c.mentions||[];
@@ -785,6 +975,44 @@ const ACT={
  async sample(){if(!(await ask({title:'Load the sample?',message:'This replaces everything you have now. If a folder is connected, its seeds are cleared too.',ok:'Replace'})))return;db=sampleDB();norm();save();ui.sel={k:'seeds',id:db.seeds[0].id};ui.from=ui.sel.id;ui.tab='seeds';render()},
  async blank(){if(!(await ask({title:'Erase everything?',message:'This cannot be undone. Export a backup first if unsure. If a folder is connected, its seeds are cleared too.',ok:'Erase'})))return;db=blankDB();norm();save();ui.sel=null;ui.from=null;render()}
 };
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.crside .tagchip,.crside button,#crsel button'))e.preventDefault()});
+Object.assign(ACT,{
+ crtab(el){ui.crTab=el.dataset.t;ui.crSel=null;ui.crTags=[];render()},
+ crsel0(){ui.crSel=null;ui.crTags=[];const s=getSelection();if(s)s.removeAllRanges();crSelPanel()},
+ crskip(el){const p=pieceById(el.dataset.pid);p.restSkip=true;save();render();toast('Resting skipped. Read it with the freshest eyes you have.')},
+ crtag(el){const k=el.dataset.k;ui.crTags=ui.crTags||[];const i=ui.crTags.indexOf(k);if(i>-1)ui.crTags.splice(i,1);else ui.crTags.push(k);el.classList.toggle('on',i<0);const t=tagBy(k),h=$('#crtaghint');if(h)h.innerHTML='<b>'+esc(t.n)+'.</b> '+esc(t.d)+'<br><i>Ask: '+esc(t.q)+'</i>'},
+ cmadd(){const p=crP();if(!p)return;const r=crEnsure(p);const t=($('#crcm')||{value:''}).value.trim();if(!ui.crSel||!t){toast('Select some text and write a comment first');return}
+   r.cm.push({id:uid(),s:ui.crSel.s,e:ui.crSel.e,quote:ui.crSel.quote,text:t});ui.crSel=null;trackAdd('piece',p.id,p.title,p.phase,0);save();render()},
+ mkadd(){const p=crP();if(!p)return;const r=crEnsure(p);const note=($('#crnote')||{value:''}).value.trim();const tags=(ui.crTags||[]).slice();if(!ui.crSel){toast('Select a passage first');return}if(!tags.length){toast('Pick at least one reason');return}
+   r.mk.push({id:uid(),s:ui.crSel.s,e:ui.crSel.e,quote:ui.crSel.quote,tags,note});ui.crSel=null;ui.crTags=[];trackAdd('piece',p.id,p.title,p.phase,0);save();render()},
+ cmdel(el){const p=crP();const r=crCur(p);r.cm=r.cm.filter(x=>x.id!==el.dataset.id);save();render()},
+ mkdel(el){const p=crP();const r=crCur(p);r.mk=r.mk.filter(x=>x.id!==el.dataset.id);save();render()},
+ mktag(el){const p=crP();const r=crCur(p);const m=r.mk.find(x=>x.id===el.dataset.id);if(!m)return;const k=el.dataset.k,i=m.tags.indexOf(k);if(i>-1){if(m.tags.length===1){toast('A mark needs at least one reason');return}m.tags.splice(i,1)}else m.tags.push(k);save();render()},
+ crshow(el){const t=$('#crtext');if(!t)return;const m=t.querySelector('mark[data-hid="'+el.dataset.id+'"]');if(m){m.scrollIntoView({block:'center',behavior:'smooth'});m.classList.add('flash');setTimeout(()=>m.classList.remove('flash'),1300)}},
+ async crfin(el){const p=crP();const r=crCur(p);const w=el.dataset.w;
+   if(w==='m'){if(!r.mdone){const n=crAnswered(r);if(n<MACRO_N&&!(await ask({title:'Finish round 1?',message:(MACRO_N-n)+' of '+MACRO_N+' questions are still blank. Finish anyway?',ok:'Finish round 1'})))return}r.mdone=!r.mdone}
+   else{if(!r.sdone&&!r.mk.length&&!(await ask({title:'Finish round 2?',message:'You have not marked any passage. Finish anyway?',ok:'Finish round 2'})))return;r.sdone=!r.sdone}
+   save();render();refreshOuts()},
+ actmake(el){const p=crP();const r=crCur(p);const k=el.dataset.kind,src=(k==='cm'?r.cm:r.mk).find(x=>x.id===el.dataset.id);if(!src)return;
+   const tx=k==='cm'?src.text:('Fix: '+src.tags.map(x=>tagBy(x).n).join(', ')+(src.note?' — '+src.note:''));
+   r.acts.push({id:uid(),text:tx,src:k,ref:src.id,quote:src.quote,st:'open',why:''});save();render();refreshOuts()},
+ actown(){const p=crP();const r=crCur(p);const i=$('#actnew');const t=i?i.value.trim():'';if(!t){toast('Write the actionable first');return}r.acts.push({id:uid(),text:t,src:'own',ref:'',quote:'',st:'open',why:''});save();render();refreshOuts()},
+ actdel(el){const p=crP();const f=findAct(p,el.dataset.aid);if(!f)return;f[0].acts=f[0].acts.filter(x=>x!==f[1]);save();render();refreshOuts()},
+ actownE(){const p=crP();const r=crEditR(p);if(!r)return;const i=$('#actnewE');const t=i?i.value.trim():'';if(!t){toast('Write the actionable first');return}r.acts.push({id:uid(),text:t,src:'own',ref:'',quote:'',st:'open',why:''});save();refreshActs(p)},
+ actdone(el){const p=crP();const f=findAct(p,el.dataset.aid);if(!f)return;f[1].st=f[1].st==='done'?'open':'done';f[1].why='';save();refreshActs(p)},
+ async actwont(el){const p=crP();const f=findAct(p,el.dataset.aid);if(!f)return;const why=await ask({title:'Won’t do this one',message:f[1].text,input:true,ok:'Save',placeholder:'Why not?'});if(!why)return;f[1].st='wont';f[1].why=why;save();refreshActs(p)},
+ actreopen(el){const p=crP();const f=findAct(p,el.dataset.aid);if(!f)return;f[1].st='open';f[1].why='';save();refreshActs(p)},
+ actjump(el){const p=crP();const f=findAct(p,el.dataset.aid);if(!f||!f[1].ref)return;const m=document.querySelector('#ptext mark[data-hid="'+f[1].ref+'"]');if(!m){toast('That highlight has been cleared');return}m.scrollIntoView({block:'center',behavior:'smooth'});m.classList.add('flash');setTimeout(()=>m.classList.remove('flash'),1300)},
+ hlclear(el){const ed=$('#ptext');if(!ed)return;unwrapHL(ed,el.dataset.hid);const o=$('#hlpop');if(o)o.remove();syncEd();toast('Highlight cleared')},
+ async hlall(){const ed=$('#ptext');if(!ed)return;if(!ed.querySelector('mark[data-hid]')){toast('No highlights left');return}if(!(await ask({title:'Clear all highlights?',message:'The text stays exactly as it is. Only the highlights go. Your feedback is kept in the Feedback window.',ok:'Clear all'})))return;unwrapHL(ed);syncEd();toast('Highlights cleared')},
+ hlhide(el){ui.hlHide=!ui.hlHide;const ed=$('#ptext');if(ed)ed.classList.toggle('hlhide',ui.hlHide);document.querySelectorAll('[data-act=hlhide]').forEach(b=>b.textContent=ui.hlHide?'Show highlights':'Hide highlights')},
+ fbopen(){ui.fbTab=ui.fbTab||'macro';ui.fbR=null;showFb()},
+ fbclose(){const w=$('#fbwin');if(w)w.remove()},
+ fbtab(el){ui.fbTab=el.dataset.t;showFb()},
+ fbr(el){ui.fbR=el.dataset.id;showFb()}
+});
+function refreshOuts(){const p=crP();const o=$('#outs');if(p&&o)o.innerHTML=outsHTML(p);const q=$('#crreq');if(p&&q)q.innerHTML=crReasons(p)}
+
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='A'&&!el.dataset.act)return;const f=ACT[el.dataset.act];if(f){e.preventDefault();f(el,e)}});
 function input(){}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='stuckNew'){e.preventDefault();ACT.stuckadd()}});
@@ -801,6 +1029,10 @@ document.addEventListener('input',e=>{const t=e.target,b=t.dataset&&t.dataset.bi
   else if(b==='cardname'){cardById(ui.sel.id).name=t.value;save();renderLeft()}
   else if(b==='cardalias'){cardById(ui.sel.id).aliases=t.value.split(',').map(x=>x.trim()).filter(Boolean);save()}
   else if(b==='piecetitle'){pieceById(ui.sel.id).title=t.value;save();renderLeft()}
+  else if(b==='crans'){const p=crP();const r=p&&crCur(p);if(!r)return;r.ans[t.dataset.qid]=t.value;trackAdd('piece',p.id,p.title,p.phase,0);save()}
+  else if(b==='acttext'){const p=crP();const f=p&&findAct(p,t.dataset.aid);if(f){f[1].text=t.value;save();if(p.phase==='close'){const o=$('#outs');if(o)o.innerHTML=outsHTML(p)}}}
+  else if(b==='mknote'){const p=crP();const r=p&&crCur(p);const m=r&&r.mk.find(x=>x.id===t.dataset.id);if(m){m.note=t.value;save()}}
+  else if(b==='cmtext'){const p=crP();const r=p&&crCur(p);const m=r&&r.cm.find(x=>x.id===t.dataset.id);if(m){m.text=t.value;save()}}
   else if(b==='piecehtml'){const p=pieceById(ui.sel.id);const ow=wcount(p);
     if(!t.textContent.trim()&&/^(<br>|<p><br><\/p>|<div><br><\/div>)?$/.test(t.innerHTML))t.innerHTML='';
     p.html=t.innerHTML;p.text=htmlToText(p.html);const nw=wcount(p);
@@ -813,6 +1045,7 @@ document.addEventListener('input',e=>{const t=e.target,b=t.dataset&&t.dataset.bi
     if(!a){if(!text.trim())return;const seed=ui.from&&seedById(ui.from)?ui.from:null;a={id:uid(),q:E.qid,text:'',html:'',seed,ev:''};c.answers.push(a);E.aid=a.id;evt('answer',c.id,c.name);if(seed)attach(seedById(seed),c)}
     const ow=words(a.text);if(trk.pasted){trk.pasted=false;trackAdd('card',c.id,c.name,'',0)}else trackAdd('card',c.id,c.name,'',words(text)-ow);
     a.html=html;a.text=text;const $c=$('#answc');if($c)$c.textContent=words(text).toLocaleString();save()}
+  else if(b==='procnotes'){db.prefs.procNotes=t.value;save()}
   else if(b==='scrapnote'){const p=ui.sel&&pieceById(ui.sel.id),x=p&&(p.scraps||[]).find(y=>y.id===t.dataset.sid);if(x){x.note=t.value;save()}}
   else if(b==='fmtcolor'){restoreSel();document.execCommand('styleWithCSS',false,true);document.execCommand('foreColor',false,t.value);syncEd()}
   else if(b==='fmtbg'){restoreSel();document.execCommand('styleWithCSS',false,true);document.execCommand('hiliteColor',false,t.value);syncEd()}
@@ -884,7 +1117,7 @@ function autosize(t){if(!t||!t.style)return;t.style.height='auto';const full=t.s
 function fitAnswers(){document.querySelectorAll('.answ textarea').forEach(autosize)}
 window.addEventListener('resize',()=>{clearTimeout(fitAnswers.h);fitAnswers.h=setTimeout(fitAnswers,120)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAnswers);
-function afterRender(){const hp=$('#hpill');if(hp)hp.style.display=$('#ptext')?'none':'';applyLang();fitAnswers()}
+function afterRender(){crPaint();const hp=$('#hpill');if(hp)hp.style.display=$('#ptext')?'none':'';applyLang();fitAnswers()}
 function applyLang(){document.querySelectorAll('#ptext,#seedtext,.qcard textarea').forEach(el=>{if(db.prefs.lang)el.setAttribute('lang',db.prefs.lang);else el.removeAttribute('lang')})}
 window.__prep={get db(){return db},ui,render,connectHandle:h=>connect(h,true),syncNow:()=>syncNow(false),get st(){return stMsg}};
 render();initFolder();
