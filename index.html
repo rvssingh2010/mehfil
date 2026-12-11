@@ -387,7 +387,7 @@ function crStampRound(r){const now=Date.now();r.del=r.del||{};r.au=r.au||{};r.fu
   CRX_KEYS.forEach(k=>r[k].forEach(it=>{seen.add(it.id);const g=crSig(it);if(it.sg!==g){it.sg=g;it.u=now}}));
   (r.ids||[]).forEach(id=>{if(!seen.has(id)&&!r.del[id])r.del[id]=now});r.ids=[...seen];
   for(const q of Object.keys(r.ans)){const v=r.ans[q]||'';if(r.asg[q]!==v){r.asg[q]=v;r.au[q]=now}}
-  ['mdone','sdone'].forEach(f=>{if(r.fsg[f]!==!!r[f]){r.fsg[f]=!!r[f];r.fu[f]=now}})}
+  ['mdone','sdone'].forEach(f=>{if(r.fsg[f]===undefined&&!r[f]){r.fsg[f]=false;return}if(r.fsg[f]!==!!r[f]){r.fsg[f]=!!r[f];r.fu[f]=now}})}
 function crMerge(r,x){let ch=false;r.del=r.del||{};r.au=r.au||{};r.fu=r.fu||{};r.asg=r.asg||{};r.fsg=r.fsg||{};
   for(const [id,u] of Object.entries(x.del||{}))if((r.del[id]||0)<u)r.del[id]=u;
   CRX_KEYS.forEach(k=>{const loc=r[k];
@@ -817,7 +817,7 @@ function crAnswered(r){return MACRO.reduce((a,g,gi)=>a+g[1].filter((q,qi)=>(r.an
 function crReady(p){if(!crOn(p)||p.phase!=='close')return true;const r=crEnsure(p);return r.mdone&&r.sdone&&r.acts.length>0&&r.acts.every(a=>(a.text||'').trim())}
 function editReady(p){const r=crEditR(p);return !r||r.acts.every(a=>a.st==='done'||a.st==='wont')}
 function crReasons(p){if(!crOn(p))return '';
- if(p.phase==='close'){const r=crEnsure(p);const it=[[r.mdone,'Round 1 (macro) finished'],[r.sdone,'Round 2 (sentences) finished'],[r.acts.length>0&&r.acts.every(a=>(a.text||'').trim()),'At least one actionable listed']];
+ if(p.phase==='close'){const r=crEnsure(p);const it=[[r.mdone,'Round 1 (macro) finished'],[r.sdone,'Round 2 (sentences) finished'],[r.acts.length>0&&r.acts.every(a=>(a.text||'').trim()),r.acts.some(a=>!(a.text||'').trim())?r.acts.filter(a=>!(a.text||'').trim()).length+' actionable(s) have no text. Fill them in or delete them (Actionables tab)':'At least one actionable listed']];
   return `<div class="crreq">To complete the close read:${it.map(x=>`<div class="${x[0]?'ok':'no'}">${x[0]?'✓':'○'} ${x[1]}</div>`).join('')}</div>`}
  const r=crEditR(p);if(!r)return '';const open=r.acts.filter(a=>a.st!=='done'&&a.st!=='wont').length;
  return `<div class="crreq"><div class="${open?'no':'ok'}">${open?'○ '+open+' actionable'+(open===1?'':'s')+' still open. Tick it, or mark it Won’t do with a reason.':'✓ Every actionable is done or marked Won’t do'}</div></div>`}
@@ -1171,6 +1171,6 @@ window.__prep={get db(){return db},ui,render,connectHandle:h=>connect(h,true),sy
 render();initFolder();
 })();
 </script>
- ${HCHARS.map(([h,cs])=>`<div class="hint" style="margin:8px 0 3px">${h}</div><div class="hgrid">${cs.map(c=>`<button data-act="hch" data-ch="${c}">${c}</button>`).join('')}</div>`).join('')}
+ <li>Then just type in any box here. English and Hindi can sit in the same line.</li></ol>
 </body>
 </html>
