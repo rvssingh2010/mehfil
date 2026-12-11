@@ -280,7 +280,7 @@ const crClick={
  shdel(){const L=cX(),id=ui.sheet.id;L.del=L.del||{};L.mk=(L.mk||[]).filter(x=>x.id!==id);L.cm=(L.cm||[]).filter(x=>x.id!==id);L.del[id]=Date.now();
    (L.acts||[]).filter(a=>a.ref===id&&a.src!=='own').forEach(a=>{a.ref=null});ui.sheet=null;crTouch(L);render()},
  mkact(el){const L=cX(),k=el.dataset.k,id=el.dataset.id;const x=(L[k]||[]).find(y=>y.id===id);if(!x)return;
-   L.acts=L.acts||[];L.acts.push({id:uid(),text:k==='cm'?(x.text||''):'',src:k,ref:id,quote:x.quote,tags:k==='mk'?(x.tags||[]).slice():[],st:'open',why:'',u:Date.now()});
+   L.acts=L.acts||[];L.acts.push({id:uid(),text:k==='cm'?(x.text||''):((x.tags||[]).length?'Fix: '+x.tags.map(t=>(tagBy(t)||{n:t}).n).join(', ')+(x.note?' — '+x.note:''):(x.note||'Rework this sentence')),src:k,ref:id,quote:x.quote,tags:k==='mk'?(x.tags||[]).slice():[],st:'open',why:'',u:Date.now()});
    ui.crTab='acts';crTouch(L);render()},
  ansact(el){const L=cX(),k=el.dataset.q,m=k.split('.');const q=MACRO[+m[1]][1][+m[2]];const an=(((L.ans||{})[k]||{}).t||'').trim();L.acts=L.acts||[];
    L.acts.push({id:uid(),text:an||('Rework: '+shortQ(q,80)),src:'ans',ref:k,quote:q,tags:[],st:'open',why:'',u:Date.now()});crTouch(L);render()},
